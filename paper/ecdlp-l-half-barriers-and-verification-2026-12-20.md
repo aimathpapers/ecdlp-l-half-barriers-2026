@@ -1,7 +1,10 @@
 # Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ Elliptic-Curve Discrete Logarithm Algorithms
 
+**Author:** John Savva (`aimathpapers@gmail.com`)  
 **Date:** December 20, 2026  
-**Companion artifacts:** Reproducible Python verification scripts, Lean 4 build patch & kernel-replay logs under `Astra_Developments/explorations/` (manifest in Appendix A).
+**Code, Lean 4 proofs & logs:** `https://github.com/aimathpapers/ecdlp-l-half-barriers-2026` · **DOI:** `10.5281/zenodo.25470259` (`v1.0.1`: `10.5281/zenodo.25470260`)
+
+*AI-assistance and verification disclosure.* Frontier AI coding and mathematical-reasoning agents assisted with systematic literature auditing, parameter bookkeeping, script generation, Lean 4 proof authoring, and manuscript drafting under human direction. Every numerical claim, counterexample, and formal statement in this paper is independently backed by reproducible standalone Python scripts (`scripts/`) and kernel-checked Lean 4 proofs (`lean/ECDLPBarriers.lean` and `sqrt12-verification/`) verified with `leanchecker --verbose --fresh` using only standard axioms `[propext, Classical.choice, Quot.sound]`.
 
 ---
 
@@ -295,26 +298,25 @@ ceb0ec72f85dff29f2223eae6dd1ea7d5e44a97f411bf89a7968e3fac11fac53  formal/ECIdent
 c32f8a3d96963d15757829f60241e46eddf9aa72918d1a01fb0dd41fab70bb19  research/ShortWindow.lean
 ```
 
-Toolchain: `leanprover/lean4:v4.30.0-rc2` (commit `3dc1a088b6d2d8eafe25a7cd7ec7b58d731bd7cc`), Mathlib `5450b53e5ddc75d46418fabb605edbf36bd0beb6`, `ECSolve.Specification` SHA-256 `6731d0928a5ed700c5df440bfaff1f1f008a01215cc57805467d3dd3a90c0a59`. Logs: `explorations/C1-lean-build/logs/{10-audit-standalone,12-clean-build,13-leanchecker-clean}.log`.
+Toolchain: `leanprover/lean4:v4.30.0-rc2` (commit `3dc1a088b6d2d8eafe25a7cd7ec7b58d731bd7cc`), Mathlib `5450b53e5ddc75d46418fabb605edbf36bd0beb6`, `ECSolve.Specification` SHA-256 `6731d0928a5ed700c5df440bfaff1f1f008a01215cc57805467d3dd3a90c0a59`. Reproduction script (`reproduce_sqrt12.sh`), patched `lakefile.toml`, and full logs (`10-audit-standalone.log`, `12-clean-build.log`, `13-leanchecker-clean.log`) are archived under `sqrt12-verification/` in the companion repository (`https://github.com/aimathpapers/ecdlp-l-half-barriers-2026`).
 
 ### A.2 Standalone Lean 4 Companion Proofs (`lean/ECDLPBarriers.lean`)
 
-The accompanying release bundle (`release/ecdlp-l-half-barriers-2026/lean/ECDLPBarriers.lean`) additionally provides standalone Lean 4 (`v4.30.0-rc2`, Mathlib `5450b53e`) formalizations of 13 theorems from this paper—Theorem 2.1 (`am_gm_floor`, `additive_splitting_floor`, `equal_split_degradation`), Theorem 2.2 (`isotropic_pencil_requires_even_k`, `even_isotropic_pencil_exists`), Proposition 3.1 (`kiltz_259_Hd`, `kiltz_259_k_ge_8`, `kiltz_259_rank`, `kiltz_259_work_gt_2_1046`, `kiltz_259_work_conservative_gt_2_869`, `kiltz_259_freq_parity_gt_2_508`), and Corollary 4.4(2) (`kronecker_digit_pullback`, `kronecker_misses_b00_b01`). Compiled with `-DwarningAsError=true` (0 warnings, 0 `sorry`), replayed from scratch via `leanchecker --verbose --fresh ECDLPBarriers` (exit 0), using only standard axioms `[propext, Classical.choice, Quot.sound]` (`lean/verification.log`).
+The companion repository (`lean/ECDLPBarriers.lean`) additionally provides standalone Lean 4 (`v4.30.0-rc2`, Mathlib `5450b53e`) formalizations of 13 theorems from this paper—Theorem 2.1 (`am_gm_floor`, `additive_splitting_floor`, `equal_split_degradation`), Theorem 2.2 (`isotropic_pencil_requires_even_k`, `even_isotropic_pencil_exists`), Proposition 3.1 (`kiltz_259_Hd`, `kiltz_259_k_ge_8`, `kiltz_259_rank`, `kiltz_259_work_gt_2_1046`, `kiltz_259_work_conservative_gt_2_869`, `kiltz_259_freq_parity_gt_2_508`), and Corollary 4.4(2) (`kronecker_digit_pullback`, `kronecker_misses_b00_b01`). Compiled with `-DwarningAsError=true` (0 warnings, 0 `sorry`), replayed from scratch via `leanchecker --verbose --fresh ECDLPBarriers` (exit 0), using only standard axioms `[propext, Classical.choice, Quot.sound]` (`lean/verification.log`).
 
 ### A.3 Computational Scripts Reproducing All Tables and Theorems
 
-All scripts are self-contained Python 3 under `Astra_Developments/explorations/`:
+All scripts are self-contained Python 3 under `scripts/` in `https://github.com/aimathpapers/ecdlp-l-half-barriers-2026` (runnable via `scripts/run_all.sh`):
 
-- `A4-l13-feasibility/costs.py`, `rigidity_test.py` (Theorem 2.1 checks & shell span)
-- `B1-lemma-a1/probe.py` ($H_{\min}(d, B)$ tables, $H_{\min}(1, 52901) = 53329$)
-- `E1-nonradial-weights/probe_q.py` (non-radial PD quadratic forms & covering radii)
-- `F1-fourier-support/probe.py` (exact modular DFT support, envelopes, Kiltz full-rank budget)
-- `F5-higher-complete-sums/f5_experiments.py`, `f5_shortvec.py` (Theorem 2.2 & unimodular lattice census for $2k \le 16$)
-- `B2-explicit-dstar/bound_table.py`, `F7-dstar-reduction/verify.py` (Proposition 3.1 lower bound & 13-term residual table)
-- `F2-box-gauss-algorithm/probe.py`, `probe2.py` ($|\det B|$ medians, one-shot shells, rank-doubling test)
-- `F3-box-gauss-lower/check.py` (Theorems 4.1–4.3 & Kronecker digit-compression count)
-- `F6-kiltz-audit/audit.py`, `tau_conditioning.py` (19/19 Kiltz §16–§21 checks & $\tau = i$ vs. $0.2i$)
-- `G1-four-sevenths/`, `G2-nested-blocks/`, `H1-auxiliary-orders/`, `H2-avg-to-worst/`, `H3-thresholds/`, `H4-g10-error/`, `H5-standard-curves/` (supplement audits)
+- `A4_rigidity/costs.py`, `rigidity_test.py` (Theorem 2.1 checks & shell span)
+- `B1_lemma_a1/probe.py` ($H_{\min}(d, B)$ tables, $H_{\min}(1, 52901) = 53329$)
+- `E1_nonradial/probe_q.py` (non-radial PD quadratic forms & covering radii)
+- `F1_fourier/probe.py` (exact modular DFT support, envelopes, Kiltz full-rank budget)
+- `F5_higher_sums/f5_experiments.py`, `f5_shortvec.py` (Theorem 2.2 & unimodular lattice census for $2k \le 16$)
+- `B2_F7_dstar/bound_table.py`, `verify.py` (Proposition 3.1 lower bound & 13-term residual table)
+- `F2_F3_boxgauss/probe.py`, `probe2.py`, `check.py` ($|\det B|$ medians, one-shot shells, rank-doubling test, Theorems 4.1–4.3 & Kronecker digit-compression count)
+- `F6_kiltz_audit/audit.py`, `tau_conditioning.py` (19/19 Kiltz §16–§21 checks & $\tau = i$ vs. $0.2i$)
+- `H2_H3_H4_H5_supplement/` (`dickman.py`, `check_formulas.py`, `four_sevenths_thresholds.py`, `h4_tate_directions.py`, `check_standard_curves.py` — supplement audits)
 
 ---
 

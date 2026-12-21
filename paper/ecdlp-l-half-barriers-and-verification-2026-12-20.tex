@@ -105,10 +105,23 @@ Verification in the December 2026 \(L[1/2]\) Elliptic-Curve Discrete
 Logarithm
 Algorithms}{Barriers, Concrete Costs, and Formal Verification in the December 2026 L{[}1/2{]} Elliptic-Curve Discrete Logarithm Algorithms}}\label{barriers-concrete-costs-and-formal-verification-in-the-december-2026-l12-elliptic-curve-discrete-logarithm-algorithms}
 
+\textbf{Author:} John Savva (\texttt{aimathpapers@gmail.com})\\
 \textbf{Date:} December 20, 2026\\
-\textbf{Companion artifacts:} Reproducible Python verification scripts,
-Lean 4 build patch \& kernel-replay logs under
-\texttt{Astra\_Developments/explorations/} (manifest in Appendix A).
+\textbf{Code, Lean 4 proofs \& logs:}
+\texttt{https://github.com/aimathpapers/ecdlp-l-half-barriers-2026} ·
+\textbf{DOI:} \texttt{10.5281/zenodo.25470259} (\texttt{v1.0.1}:
+\texttt{10.5281/zenodo.25470260})
+
+\emph{AI-assistance and verification disclosure.} Frontier AI coding and
+mathematical-reasoning agents assisted with systematic literature
+auditing, parameter bookkeeping, script generation, Lean 4 proof
+authoring, and manuscript drafting under human direction. Every
+numerical claim, counterexample, and formal statement in this paper is
+independently backed by reproducible standalone Python scripts
+(\texttt{scripts/}) and kernel-checked Lean 4 proofs
+(\texttt{lean/ECDLPBarriers.lean} and \texttt{sqrt12-verification/})
+verified with \texttt{leanchecker\ -\/-verbose\ -\/-fresh} using only
+standard axioms \texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1316,15 +1329,17 @@ Toolchain: \texttt{leanprover/lean4:v4.30.0-rc2} (commit
 \texttt{5450b53e5ddc75d46418fabb605edbf36bd0beb6},
 \texttt{ECSolve.Specification} SHA-256
 \texttt{6731d0928a5ed700c5df440bfaff1f1f008a01215cc57805467d3dd3a90c0a59}.
-Logs:
-\texttt{explorations/C1-lean-build/logs/\{10-audit-standalone,12-clean-build,13-leanchecker-clean\}.log}.
+Reproduction script (\texttt{reproduce\_sqrt12.sh}), patched
+\texttt{lakefile.toml}, and full logs (\texttt{10-audit-standalone.log},
+\texttt{12-clean-build.log}, \texttt{13-leanchecker-clean.log}) are
+archived under \texttt{sqrt12-verification/} in the companion repository
+(\texttt{https://github.com/aimathpapers/ecdlp-l-half-barriers-2026}).
 
 \subsubsection{\texorpdfstring{A.2 Standalone Lean 4 Companion Proofs
 (\texttt{lean/ECDLPBarriers.lean})}{A.2 Standalone Lean 4 Companion Proofs (lean/ECDLPBarriers.lean)}}\label{a.2-standalone-lean-4-companion-proofs-leanecdlpbarriers.lean}
 
-The accompanying release bundle
-(\texttt{release/ecdlp-l-half-barriers-2026/lean/ECDLPBarriers.lean})
-additionally provides standalone Lean 4 (\texttt{v4.30.0-rc2}, Mathlib
+The companion repository (\texttt{lean/ECDLPBarriers.lean}) additionally
+provides standalone Lean 4 (\texttt{v4.30.0-rc2}, Mathlib
 \texttt{5450b53e}) formalizations of 13 theorems from this
 paper---Theorem 2.1 (\texttt{am\_gm\_floor},
 \texttt{additive\_splitting\_floor},
@@ -1347,45 +1362,43 @@ using only standard axioms
 \subsubsection{A.3 Computational Scripts Reproducing All Tables and
 Theorems}\label{a.3-computational-scripts-reproducing-all-tables-and-theorems}
 
-All scripts are self-contained Python 3 under
-\texttt{Astra\_Developments/explorations/}:
+All scripts are self-contained Python 3 under \texttt{scripts/} in
+\texttt{https://github.com/aimathpapers/ecdlp-l-half-barriers-2026}
+(runnable via \texttt{scripts/run\_all.sh}):
 
 \begin{itemize}
 \tightlist
 \item
-  \texttt{A4-l13-feasibility/costs.py}, \texttt{rigidity\_test.py}
-  (Theorem 2.1 checks \& shell span)
+  \texttt{A4\_rigidity/costs.py}, \texttt{rigidity\_test.py} (Theorem
+  2.1 checks \& shell span)
 \item
-  \texttt{B1-lemma-a1/probe.py} (\(H_{\min}(d, B)\) tables,
+  \texttt{B1\_lemma\_a1/probe.py} (\(H_{\min}(d, B)\) tables,
   \(H_{\min}(1, 52901) = 53329\))
 \item
-  \texttt{E1-nonradial-weights/probe\_q.py} (non-radial PD quadratic
-  forms \& covering radii)
+  \texttt{E1\_nonradial/probe\_q.py} (non-radial PD quadratic forms \&
+  covering radii)
 \item
-  \texttt{F1-fourier-support/probe.py} (exact modular DFT support,
-  envelopes, Kiltz full-rank budget)
+  \texttt{F1\_fourier/probe.py} (exact modular DFT support, envelopes,
+  Kiltz full-rank budget)
 \item
-  \texttt{F5-higher-complete-sums/f5\_experiments.py},
-  \texttt{f5\_shortvec.py} (Theorem 2.2 \& unimodular lattice census for
-  \(2k \le 16\))
+  \texttt{F5\_higher\_sums/f5\_experiments.py}, \texttt{f5\_shortvec.py}
+  (Theorem 2.2 \& unimodular lattice census for \(2k \le 16\))
 \item
-  \texttt{B2-explicit-dstar/bound\_table.py},
-  \texttt{F7-dstar-reduction/verify.py} (Proposition 3.1 lower bound \&
-  13-term residual table)
+  \texttt{B2\_F7\_dstar/bound\_table.py}, \texttt{verify.py}
+  (Proposition 3.1 lower bound \& 13-term residual table)
 \item
-  \texttt{F2-box-gauss-algorithm/probe.py}, \texttt{probe2.py}
-  (\(|\det B|\) medians, one-shot shells, rank-doubling test)
+  \texttt{F2\_F3\_boxgauss/probe.py}, \texttt{probe2.py},
+  \texttt{check.py} (\(|\det B|\) medians, one-shot shells,
+  rank-doubling test, Theorems 4.1--4.3 \& Kronecker digit-compression
+  count)
 \item
-  \texttt{F3-box-gauss-lower/check.py} (Theorems 4.1--4.3 \& Kronecker
-  digit-compression count)
+  \texttt{F6\_kiltz\_audit/audit.py}, \texttt{tau\_conditioning.py}
+  (19/19 Kiltz §16--§21 checks \& \(\tau = i\) vs.~\(0.2i\))
 \item
-  \texttt{F6-kiltz-audit/audit.py}, \texttt{tau\_conditioning.py} (19/19
-  Kiltz §16--§21 checks \& \(\tau = i\) vs.~\(0.2i\))
-\item
-  \texttt{G1-four-sevenths/}, \texttt{G2-nested-blocks/},
-  \texttt{H1-auxiliary-orders/}, \texttt{H2-avg-to-worst/},
-  \texttt{H3-thresholds/}, \texttt{H4-g10-error/},
-  \texttt{H5-standard-curves/} (supplement audits)
+  \texttt{H2\_H3\_H4\_H5\_supplement/} (\texttt{dickman.py},
+  \texttt{check\_formulas.py}, \texttt{four\_sevenths\_thresholds.py},
+  \texttt{h4\_tate\_directions.py}, \texttt{check\_standard\_curves.py}
+  --- supplement audits)
 \end{itemize}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
