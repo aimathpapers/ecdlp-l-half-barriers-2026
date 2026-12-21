@@ -1,8 +1,11 @@
 # Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ ECDLP Algorithms
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25470259.svg)](https://doi.org/10.5281/zenodo.25470259)
+
 Companion paper, Lean 4 formalization, `Sqrt12` kernel-replay reproduction kit, and Python verification scripts for:
 
-> **Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ Elliptic-Curve Discrete Logarithm Algorithms** (December 20, 2026)
+> **Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ Elliptic-Curve Discrete Logarithm Algorithms** (December 20, 2026)  
+> **DOI:** [10.5281/zenodo.25470259](https://doi.org/10.5281/zenodo.25470259) (latest version) · [10.5281/zenodo.25470260](https://doi.org/10.5281/zenodo.25470260) (`v1.0.1`)
 
 ## Repository Structure
 
