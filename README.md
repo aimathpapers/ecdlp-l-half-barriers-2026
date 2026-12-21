@@ -44,7 +44,7 @@ Companion paper, Lean 4 formalization, `Sqrt12` kernel-replay reproduction kit, 
 
 ## Main Results Verified Here
 
-1. **Concrete 256-bit lower bounds on Kiltz's written algorithm (§3, Proposition 3.1):** For Kiltz's explicitly specified algorithm using Theorem G.1's $J_0 = 2^r$ parity classes, the precision floor locks $k \ge 8 \implies$ lattice rank $r \ge 429$, giving **$\ge 2^{729.95}$ operations** ($W_8$-free, from $2^m \cdot 3^{mk} \cdot 2^r$ alone), **$\ge 2^{869.8}$** (tightened recurrence $W_8 = 81$), and **$\ge 2^{1033.1}$** (Kiltz's literal monotone recurrence $W_{j+1} = \lceil 40 W_j^{3/5}\rceil$ from $W_0 \ge 1024 \cdot 57{,}840^2 \implies W_8 \ge 14{,}075$). Separately, in an estimated instantiation of unspecified $O(\cdot)$ terms (`B2` §8), the 13 non-Gaussian residual terms total $\approx 4{,}261$ bits.
+1. **Concrete 256-bit operation counts for Kiltz's written algorithm (§3, Proposition 3.1):** For Kiltz's explicitly specified algorithm using Theorem G.1's $J_0 = 2^r$ parity classes, the precision floor locks $k \ge 8 \implies$ lattice rank $r \ge 429$, giving **$> 2^{508}$ operations** ($N_f \cdot 2^{429}$, ignoring paths), **$> 2^{729}$** ($W_8$-free, if all $2^m \cdot 3^{mk}$ patterns are enumerated), and **$> 2^{869}$** (at the exact stalled App. E radius $W_8 \approx 81.5$). Separately, in an estimated instantiation of unspecified $O(\cdot)$ terms (`B2` §8), the 13 non-Gaussian residual terms total $\approx 4{,}261$ bits.
 2. **Architectural rigidity of $c = 2$ and $L[1/2]$ (§2, Theorems 2.1–2.2):**
    - Refutes $H_{\min}(d, B) = O(dB)$ for Zhang Lemma 6.1 / Kiltz Lemma A.1: $H_{\min}(1, 52901) = 53329 > B$ ($0.30\,B\sqrt{\ln B}$ by Landau–Ramanujan sparsity), and $\dim V_d = \Theta_d(B^2)$ for $d \ge 2$ (`scripts/B1_lemma_a1/probe.py`).
    - Fourier-side frequency support is full rank at Kiltz's parameters (`scripts/F1_fourier/probe.py`), and all tested positive-definite quadratic statistics remain $\Theta(B^2)$ (`scripts/E1_nonradial/probe_q.py`).
@@ -63,7 +63,7 @@ lake exe cache get
 lake build ECDLPBarriers
 lake env leanchecker --verbose --fresh ECDLPBarriers
 ```
-All 14 theorems compile with `-DwarningAsError=true`, zero `sorry`, and standard axioms `[propext, Classical.choice, Quot.sound]` (recorded in `lean/verification.log`). Note scope: `ECDLPBarriers.lean` formalizes the abstract AM–GM inequalities, the normalized affine pencil $P(X) = [I_k + XC \mid XD]$, the exact $n=259$ arithmetic inequalities, and the Kronecker pullback; Theorems 4.1–4.3 (BoxGauss) are prose only.
+All 13 theorems compile with `-DwarningAsError=true`, zero `sorry`, and standard axioms `[propext, Classical.choice, Quot.sound]` (recorded in `lean/verification.log`). Note scope: `ECDLPBarriers.lean` formalizes the abstract AM–GM inequalities, the normalized affine pencil $P(X) = [I_k + XC \mid XD]$, the exact $n=259$ arithmetic inequalities, and the Kronecker pullback; Theorems 4.1–4.3 (BoxGauss) are prose only.
 
 ### Run the Python verification suite
 ```bash

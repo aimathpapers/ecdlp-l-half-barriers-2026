@@ -114,13 +114,18 @@ Algorithms}{Barriers, Concrete Costs, and Formal Verification in the December 20
 \emph{AI-assistance and verification disclosure.} Frontier AI coding and
 mathematical-reasoning agents assisted with systematic literature
 auditing, parameter bookkeeping, script generation, Lean 4 proof
-authoring, and manuscript drafting under human direction. Every
-numerical claim, counterexample, and formal statement in this paper is
-independently backed by reproducible standalone Python scripts
-(\texttt{scripts/}) and kernel-checked Lean 4 proofs
-(\texttt{lean/ECDLPBarriers.lean} and \texttt{sqrt12-verification/})
-verified with \texttt{leanchecker\ -\/-verbose\ -\/-fresh} using only
-standard axioms \texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}.
+authoring, and manuscript drafting under human direction. Numerical
+tables and counterexamples are backed by standalone Python scripts
+(\texttt{scripts/}); selected algebraic and arithmetic inequalities (13
+theorems: the abstract AM--GM floors, the normalized \(E^{2k}\)
+isotropic-pencil parity lemma, the Kronecker digit-pullback obstruction,
+and the \(n = 259\) integer-count inequalities) are formalized in
+\texttt{lean/ECDLPBarriers.lean}; and Zhang's \texttt{Sqrt12.Theorem12}
+was independently built and replayed with
+\texttt{leanchecker\ -\/-verbose\ -\/-fresh}
+(\texttt{sqrt12-verification/}), using only standard axioms
+\texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}. Theorems
+4.1--4.3 (BoxGauss) are prose arguments and are not formalized in Lean.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -147,25 +152,26 @@ five main results:
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Concrete 256-bit lower bounds on Kiltz's written algorithm
-  (\(\ge 2^{729.9}\) without radius assumptions; \(\ge 2^{1033.1}\) for
-  the literal recurrence).} For Kiltz's explicitly specified algorithm
-  using Theorem G.1's \(J_0 = 2^r\) parity-class averaging (independent
-  of unspecified \(O(\cdot)\) constants inside Appendices F--H, though
-  not independent of replacing Theorem G.1 itself), the App. I.1
-  precision floor locks the short-box reduction depth at \(k = 8\) at
-  \(n = 259\), inflating the lattice rank from \(s = 55\) to
-  \(r = 429\). Even ignoring the final ball radius \(W_8\) entirely, the
-  \(2^m \cdot 3^{mk}\) endpoint/difference expansions times \(2^{429}\)
-  parity classes force \textbf{\(\ge 2^{729.95}\) operations};
-  tightening the reduction constant (\(W_8 = 81\)) gives
-  \(\ge 2^{869.8}\); and iterating Kiltz's literal monotone recurrence
-  \(W_{j+1} = \lceil 40 W_j^{3/5}\rceil\) from the precision-floor lower
-  bound \(W_0 \ge 1024\cdot 57{,}840^2\) forces \(W_8 \ge 14{,}075\) and
-  \textbf{\(\ge 2^{1033.1}\) operations} (\(\log_2 D_* \ge 925.0\)
-  bits). Separately, in an \emph{estimated instantiation} of Kiltz's
-  unspecified \(O(\cdot)\) terms (\texttt{B2} §8), even with a free
-  Gaussian sum and zero short-box tower, the 13 non-Gaussian
+  \textbf{Concrete 256-bit operation counts for Kiltz's written
+  algorithm (\(> 2^{508}\) ignoring paths; \(> 2^{729}\) without radius
+  assumptions; \(> 2^{869}\) at \(W_8 \approx 81.5\)).} For Kiltz's
+  explicitly specified algorithm using Theorem G.1's \(J_0 = 2^r\)
+  parity-class averaging (independent of unspecified \(O(\cdot)\)
+  constants inside Appendices F--H, though not independent of replacing
+  Theorem G.1 itself), the App. I.1 precision floor locks the short-box
+  reduction depth at \(k \ge 8\) at \(n = 259\), inflating the lattice
+  rank from \(s = 55\) to \(r = 429\). Even ignoring short-box paths
+  completely, the \(g = 2\) digit-table frequency loop times Theorem
+  G.1's \(2^{429}\) parity classes exceeds \textbf{\(2^{508}\)
+  operations} (\(2^{508.75}\)). If the written algorithm enumerates all
+  \(2^m \cdot 3^{mk}\) endpoint/difference patterns alongside Theorem
+  G.1's \(2^{429}\) parity classes, the count exceeds
+  \textbf{\(2^{729}\) operations} (\(2^{729.95}\)) with zero assumption
+  on \(W_8\), and exceeds \textbf{\(2^{869}\) operations}
+  (\(2^{869.82}\)) at the exact stalled App. E radius
+  \(W_8 \approx 81.5\). Separately, in an \emph{estimated instantiation}
+  of Kiltz's unspecified \(O(\cdot)\) terms (\texttt{B2} §8), even with
+  a free Gaussian sum and zero short-box tower, the 13 non-Gaussian
   algebraic-geometry residual terms total \(\approx 4{,}261\) bits.
 \item
   \textbf{Architectural rigidity of \(c = 2\) and the \(L[1/2]\)
@@ -225,10 +231,10 @@ five main results:
   of Kiltz §16--§21 in characteristic \(0\) (uncovering severe numerical
   ill-conditioning at \(\tau = i\) vs.~40-order separation at
   \(\tau = 0.2i\)), provide a standalone Lean 4 companion file
-  (\texttt{ECDLPBarriers.lean}, 14 theorems) formalizing our core
-  algebraic/arithmetic barriers, and catalog the substantial portions of
-  Kiltz (§4--§15, §18 frame coherence, mod-\(p\) reduction, §23) that
-  remain unverified.
+  (\texttt{ECDLPBarriers.lean}, 13 theorems) formalizing our core
+  algebraic/arithmetic inequalities, and catalog the substantial
+  portions of Kiltz (§4--§15, §18 frame coherence, mod-\(p\) reduction,
+  §23) that remain unverified.
 \item
   \textbf{Audit and reframing of Zhang's Chinese smooth-order
   supplement.} Zhang's research supplement contains an unreviewed
@@ -329,11 +335,11 @@ Sec.
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Kiltz 256-bit cost (\(n=259\)) & Written alg. (Thm. G.1):
-\(\ge 2^{729.9}\) (\(W_8\)-free), \(\ge 2^{869.8}\) (\(W_8=81\)),
-\(\ge 2^{1033.1}\) (literal \(W_8 \ge 14075\)); est. upper
-\(\approx 2^{17099}\) & Proved (written alg.) + Est. (\texttt{B2}) &
-§3 \\
+Kiltz 256-bit cost (\(n=259\)) & Written alg. (Thm. G.1): \(> 2^{508}\)
+(\(N_f \cdot 2^{429}\)); if all \(3^{mk}\) patterns enumerated:
+\(> 2^{729}\) (\(W_8\)-free), \(> 2^{869}\) (\(W_8 \approx 81.5\)); est.
+upper \(\approx 2^{17099}\) & Proved (written alg.) + Est. (\texttt{B2})
+& §3 \\
 Lemma 6.1 / A.1 support & \textbf{Refuted.} Counterexample
 \(H_{\min}(1,52901)\) \(= 53329 > B\); \(H_{\min}(1,B)\) scales as
 \(0.30\,B\sqrt{\ln B}\); \(\dim V_d = \Theta_d(B^2)\) for \(d \ge 2\) &
@@ -668,16 +674,16 @@ transition:
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \subsection{\texorpdfstring{3. Concrete 256-Bit Costs: Why Kiltz's
-``\(2^{87}\)'' Costs at Least \(2^{729}\)--\(2^{1033}\) as
-Specified}{3. Concrete 256-Bit Costs: Why Kiltz's ``2\^{}\{87\}'' Costs at Least 2\^{}\{729\}--2\^{}\{1033\} as Specified}}\label{concrete-256-bit-costs-why-kiltzs-287-costs-at-least-272921033-as-specified}
+``\(2^{87}\)'' Exceeds \(2^{508}\)--\(2^{869}\) as
+Specified}{3. Concrete 256-Bit Costs: Why Kiltz's ``2\^{}\{87\}'' Exceeds 2\^{}\{508\}--2\^{}\{869\} as Specified}}\label{concrete-256-bit-costs-why-kiltzs-287-exceeds-25082869-as-specified}
 
 Kiltz's Remark 1.3 notes that
 \(\exp(2\sqrt{\ln\ell \ln\ln\ell}) \approx 2^{87}\) at 256 bits while
 warning that hidden constants are large. Because that number fueled
-immediate speculation that 256-bit ECC was nearly broken, we extract a
-hierarchy of structural lower bounds on \textbf{Kiltz's explicitly
-specified algorithm} (using Theorem G.1's \(J_0 = 2^r\) parity-class
-step) alongside an estimated upper-bound instantiation of
+immediate speculation that 256-bit ECC was nearly broken, we extract
+concrete operation counts for \textbf{Kiltz's explicitly specified
+algorithm} (using Theorem G.1's \(J_0 = 2^r\) parity-class step)
+alongside an estimated upper-bound instantiation of
 \(D_* = 2^{O(\sqrt{n})}\).
 
 At \(n = 259\) (256-bit \(\ell\)), Kiltz eq. (2.1) selects:
@@ -693,29 +699,27 @@ improves \(E_{\mathrm{Kiltz}}\) to \(100.08\) bits and the budget to
 \(27.92\) bits; the continuous relaxation cannot exceed a \(36.87\)-bit
 budget).
 
-\subsubsection{3.1 Structural Lower Bounds on Kiltz's Written
-Algorithm}\label{structural-lower-bounds-on-kiltzs-written-algorithm}
+\subsubsection{3.1 Concrete Operation Counts for Kiltz's Written
+Algorithm}\label{concrete-operation-counts-for-kiltzs-written-algorithm}
 
-\textbf{Proposition 3.1 (Lower Bounds on Kiltz's Written Algorithm at
-\(n = 259\)).} \emph{Consider the algorithm explicitly specified by
-Kiltz (\texttt{2612.03048v1}, §2 \& Appendices A--J), using Theorem
-G.1's \(J_0 = 2^r\) parity-class averaging step. Independent of the
+\textbf{Proposition 3.1 (Concrete Operation Counts for Kiltz's Written
+Algorithm at \(n = 259\)).} \emph{Consider the algorithm explicitly
+specified by Kiltz (\texttt{2612.03048v1}, §2 \& Appendices A--J), using
+Theorem G.1's \(J_0 = 2^r\) parity-class averaging step. Independent of
 unspecified \(O(\cdot)\) constants inside Appendices F--H (though not
 independent of replacing Theorem G.1 by a hypothetical sub-\(2^r\)
 Gaussian routine), the algorithm at \(n = 259\) has locked short-box
-depth \(k \ge 8\), lattice rank \(r \ge 429\), and satisfies the
-following lower bounds:} 1. \emph{(Ignoring \(N_p\) entirely)}
-\(N_f \cdot 2^r \ge \mathbf{2^{508.7}}\) operations
-(\(\log_2 D_* \ge 400.6\) bits). 2. \emph{(Ignoring the final ball
-radius \(W_8\))} \(2^m \cdot 3^{mk} \cdot 2^r \ge \mathbf{2^{729.95}}\)
-operations (\(\log_2 D_* \ge 621.8\) bits). 3. \emph{(Tightened
-even-ceiling recurrence, \(W_8 = 81\))}
-\(2^m \cdot 3^{mk} \cdot 82^m \cdot 2^r \ge \mathbf{2^{869.8}}\)
-operations (\(\log_2 D_* \ge 761.7\) bits). 4. \emph{(Kiltz's literal
-written recurrence \(W_{j+1} = \lceil 40 W_j^{3/5}\rceil\))}
-\(W_8 \ge 14{,}075\), giving
-\(2^m \cdot 3^{mk} \cdot (W_8+1)^m \cdot 2^r \ge \mathbf{2^{1033.1}}\)
-operations (\(\log_2 D_* \ge 925.0\) bits).
+depth \(k \ge 8\), lattice rank \(r \ge 429\), and satisfies:} 1.
+\emph{(Frequency loop times Theorem G.1 parity classes, ignoring paths)}
+\(N_f \cdot 2^r > \mathbf{2^{508}}\) operations (\(2^{508.75}\), i.e.,
+\(\log_2 D_* \ge 400.6\) bits). 2. \emph{(If all \(2^m \cdot 3^{mk}\)
+endpoint/difference patterns are enumerated, without using \(W_8\))}
+\(2^m \cdot 3^{mk} \cdot 2^r > \mathbf{2^{729}}\) operations
+(\(2^{729.95}\), i.e., \(\log_2 D_* \ge 621.8\) bits). 3. \emph{(If in
+addition the final cube uses the exact stalled App. E radius
+\(W_8 \approx 81.5\))}
+\(2^m \cdot 3^{mk} \cdot 82^m \cdot 2^r > \mathbf{2^{869}}\) operations
+(\(2^{869.82}\), i.e., \(\log_2 D_* \ge 761.7\) bits).
 
 \emph{Derivation (\texttt{B2}, \texttt{F7}).} Every quantity below
 follows directly from Kiltz Appendices A, B, D, E, G, and I: 1.
@@ -729,7 +733,7 @@ bits. In App. I.1, the precision \(P\) satisfies
 \(P_f = P_0 + \lceil\log_2 B_*\rceil + a_{\mathrm{tab}}\lceil\log_2 A_*\rceil + 12 \ge 3{,}856\),
 forcing \(P \ge 57{,}840\) bits. Since \(R \ge P\) and
 \(B_0 = \max(J, A_1) \ge A_1 \ge 64J = 512 R^2\), we have
-\(W_0 = 2B_0 \ge 1024 \cdot 57{,}840^2 > 2^{35}\), so
+\(2B_0 \ge 1024 \cdot 57{,}840^2 > 2^{35}\), so
 \(\lceil\log_2(2B_0)\rceil \ge 36\). Because \((3/5)^7 \cdot 36 > 1\)
 (\(3^7 \cdot 36 > 5^7\)), the stopping rule
 \((3/5)^k \lceil\log_2(2B_0)\rceil \le 1\) forces \textbf{\(k \ge 8\)}.
@@ -737,27 +741,27 @@ forcing \(P \ge 57{,}840\) bits. Since \(R \ge P\) and
 lattice rank per frequency is
 \[r = s + m + 2mk \ge 55 + 22 + 2\cdot 22\cdot 8 = \mathbf{429},\] of
 which \(352\) variables (\(82.1\%\)) come solely from the short-box
-reduction tower. 3. \textbf{Path counts and parity classes.} App. B
-yields \(N_f \ge (16(H_d+1))^2 = 2^{79.74}\) frequency tuples, while
-App. D.4 and App. E expand \(2^m = 2^{22}\) endpoint choices and
-\(3^{mk} = 3^{176}\) difference terms---already giving
-\(2^{22}\cdot 3^{176} = 2^{300.95}\) paths before any final ball
-enumeration. Moreover, the final ball \(\|u\|^2 \le m W_k^2\) contains
-\(\{0, \dots, W_k\}^m\) (\((W_k+1)^m\) points). Because Kiltz's literal
-recurrence \(W_{j+1} = \lceil 40 W_j^{3/5}\rceil\) is monotone
-increasing in \(W_j\), iterating it 8 times from the \emph{lower bound}
-\(W_0 \ge 1024 \cdot 57{,}840^2\) yields a strict lower bound
-\(W_8 \ge 14{,}075\) (and \(W_8 = 15{,}218\) from \texttt{B2}'s
-\(W_0 = 2^{48.35}\); note that Kiltz's saturation upper bound
-\(W_8 \le 2\cdot 41^{5/2} \approx 21{,}527\) must not be substituted
-into a lower bound). Tightening Kiltz's constant \(40\) to the exact
-even-ceiling recurrence (\texttt{F7} §3.1) stalls at \(W_8 = 81.5\)
-(\(W_8 \ge 81\)). Multiplying each count by Theorem G.1's
-\(J_0 = 2^r = 2^{429}\) parity classes yields (1)--(4). \emph{(Caveat:
-if Theorem G.1 itself were replaced by a \(2^{cr}\) or polynomial-time
-Gaussian routine for structured \(Q\), the \(2^{429}\) factor would drop
-to \(2^{429c}\) or \(1\), though the \(2^{300.95}\)--\(2^{604.1}\)
-short-box expansion would remain.)} \(\square\)
+reduction tower. 3. \textbf{Frequency and path counts.} App. B yields
+\(N_f \ge (16(H_d+1))^2 = 2^{79.75}\) frequency tuples; multiplying by
+Theorem G.1's \(J_0 = 2^r = 2^{429}\) parity classes gives (1). App. D.4
+expands \(2^m = 2^{22}\) endpoint choices and App. E expands
+\(\prod_{i=1}^m H(y_i)\) into at most \(3^m\) signed terms per level; if
+the written algorithm enumerates all \(3^{mk} = 3^{176}\) patterns
+(rather than proving cancellations reduce the nonzero support), this
+gives \(2^{22}\cdot 3^{176} = 2^{300.95}\) paths before any final ball
+enumeration, yielding (2). Finally, tightening Kiltz's loose bound
+\(W' = \lceil 40 W^{3/5}\rceil\) (which is an upper bound on the next
+radius, so its iterated values
+\(W_8 \le 2\cdot 41^{5/2} \approx 21{,}527\) cannot be used as lower
+bounds on the true ball radius) to the exact even-ceiling App. E
+recurrence (\texttt{F7} §3.1) stalls at \(W_8 \approx 81.5\); the final
+ball \(\|u\|^2 \le m W_8^2\) then contains \(\{0, \dots, 81\}^m\)
+(\(82^{22} = 2^{139.87}\) points), yielding (3). \emph{(Caveats: the
+\(3^{mk}\) factor assumes full pattern enumeration, and the \(2^{429}\)
+factor is specific to Theorem G.1's written parity-class
+step---replacing Theorem G.1 by a \(2^{cr}\) or polynomial-time Gaussian
+routine for structured \(Q\) would replace \(429\) by \(429c\) or
+\(0\).)} \(\square\)
 
 \subsubsection{3.2 Upper-Bound Anatomy and the 13-Term Non-Gaussian
 Wall}\label{upper-bound-anatomy-and-the-13-term-non-gaussian-wall}
@@ -1328,14 +1332,13 @@ either a worst-case asymptotic breakthrough (\(c < 2\) or
 \item
   \textbf{Near-term deployed targets outside prime-order ECC.} Evaluate
   concrete crossovers for hybrid STNFS + theta-sum attacks on
-  pairing-friendly curves (BN254, BLS12-381), Zhang's deterministic
-  polynomial-time binary multiplicative-group DLP (\texttt{P2},
-  \(\mathbb{F}_{2^n}^\times\)) and its pairing reduction for
-  supersingular binary elliptic curves (noting that ordinary NIST binary
-  curves such as B-283/K-283 are a different problem to which
-  \texttt{P2} does not directly apply), and smooth-order attacks on
+  pairing-friendly curves (BN254, BLS12-381) and smooth-order attacks on
   unknown-order class groups (where group orders cannot be chosen
-  prime).
+  prime). \emph{(Note: Zhang's Dec 14 binary-field preprint \texttt{P2}
+  concerns multiplicative-group DLP in \(\mathbb{F}_{2^n}^\times\) with
+  a large polynomial exponent \(n^{9.66+o(1)}\)---it does not target
+  ordinary binary curves such as NIST B-283/K-283 and is not a near-term
+  deployed benchmark.)}
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -1386,7 +1389,7 @@ archived under \texttt{sqrt12-verification/} in the companion repository
 
 The companion repository (\texttt{lean/ECDLPBarriers.lean}) additionally
 provides standalone Lean 4 (\texttt{v4.30.0-rc2}, Mathlib
-\texttt{5450b53e}) formalizations of 14 theorems from this paper:
+\texttt{5450b53e}) formalizations of 13 theorems from this paper:
 
 \begin{itemize}
 \tightlist
@@ -1406,10 +1409,9 @@ provides standalone Lean 4 (\texttt{v4.30.0-rc2}, Mathlib
   \textbf{Proposition 3.1 (exact \(n = 259\) integer arithmetic):}
   \texttt{kiltz\_259\_Hd}, \texttt{kiltz\_259\_k\_ge\_8},
   \texttt{kiltz\_259\_rank},
+  \texttt{kiltz\_259\_freq\_parity\_gt\_2\_508},
   \texttt{kiltz\_259\_work\_no\_W8\_gt\_2\_729},
-  \texttt{kiltz\_259\_work\_conservative\_gt\_2\_869},
-  \texttt{kiltz\_259\_work\_literal\_gt\_2\_1033},
-  \texttt{kiltz\_259\_freq\_parity\_gt\_2\_508}.
+  \texttt{kiltz\_259\_work\_conservative\_gt\_2\_869}.
 \item
   \textbf{Corollary 4.4(2) (Kronecker digit pullback):}
   \texttt{kronecker\_digit\_pullback},
@@ -1417,7 +1419,7 @@ provides standalone Lean 4 (\texttt{v4.30.0-rc2}, Mathlib
   commutative ring \(R\)).
 \end{itemize}
 
-Theorems 4.1--4.3 (BoxGauss) are not formalized in Lean. All 14 theorems
+Theorems 4.1--4.3 (BoxGauss) are not formalized in Lean. All 13 theorems
 compile with \texttt{-DwarningAsError=true} (0 warnings, 0
 \texttt{sorry}), replay cleanly via
 \texttt{leanchecker\ -\/-verbose\ -\/-fresh\ ECDLPBarriers} (exit 0),
