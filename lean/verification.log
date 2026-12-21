@@ -1,0 +1,20 @@
+=== Toolchain ===
+Lean (version 4.30.0-rc2, arm64-apple-darwin24.6.0, commit 3dc1a088b6d2d8eafe25a7cd7ec7b58d731bd7cc, Release)
+=== Compile (-DwarningAsError=true) ===
+'ECDLPBarriers.am_gm_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.additive_splitting_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.equal_split_degradation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.isotropic_pencil_requires_even_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.even_isotropic_pencil_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kiltz_259_Hd' depends on axioms: [propext]
+'ECDLPBarriers.kiltz_259_k_ge_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kiltz_259_rank' depends on axioms: [propext]
+'ECDLPBarriers.kiltz_259_work_gt_2_1046' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kiltz_259_work_conservative_gt_2_869' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kiltz_259_freq_parity_gt_2_508' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kronecker_digit_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kronecker_misses_b00_b01' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD_EXIT=0
+=== Kernel Replay (leanchecker --verbose --fresh ECDLPBarriers) ===
+replaying ECDLPBarriers with --fresh
+LEANCHECKER_EXIT=0

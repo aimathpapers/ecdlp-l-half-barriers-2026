@@ -1,0 +1,28 @@
+name = "sqrt12"
+version = "0.1.0"
+defaultTargets = ["Sqrt12"]
+
+[[require]]
+name = "mathlib"
+path = "../ec-dlog-lean/certified/.lake/packages/mathlib"
+
+[[require]]
+name = "ec_solve"
+path = "../ec-dlog-lean/certified"
+
+[[lean_lib]]
+name = "LocalTape"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "RateSqrtTwelve"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AgainstV1"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Sqrt12"
+roots = ["Sqrt12.ApproxPT", "Sqrt12.ArrayScanVM", "Sqrt12.Audit", "Sqrt12.BranchPrepPT", "Sqrt12.ChartLiftVM", "Sqrt12.ChartSeedLinear", "Sqrt12.CurveNetBridge", "Sqrt12.CurveNetBridgePT", "Sqrt12.CurveSetupPT", "Sqrt12.DampedFilter", "Sqrt12.DampedFilterPT", "Sqrt12.DenomMemoBase", "Sqrt12.DenomMemoDP", "Sqrt12.DenomMemoDP1", "Sqrt12.DenomMemoK", "Sqrt12.DenomMemoMem", "Sqrt12.DenomMemoPhaseB", "Sqrt12.DenomMemoVM", "Sqrt12.EllipticNetSphere", "Sqrt12.ExplicitDenom", "Sqrt12.GramEvalPT", "Sqrt12.GroupLayout", "Sqrt12.InnerMachine", "Sqrt12.InnerMath", "Sqrt12.InnerStepPT", "Sqrt12.JointWindowPT", "Sqrt12.JointWindows", "Sqrt12.LinearPhasePT", "Sqrt12.ModularShell", "Sqrt12.NodeEval", "Sqrt12.NodeInputBridge", "Sqrt12.NodeTypes", "Sqrt12.OuterArrayVM", "Sqrt12.OuterBranchVM", "Sqrt12.OuterBranchVM1", "Sqrt12.OuterBranchVM2", "Sqrt12.OuterBranchVM3", "Sqrt12.OuterBranchVM4", "Sqrt12.OuterBranchVMAgrees", "Sqrt12.OuterBudgets", "Sqrt12.OuterFieldBridge", "Sqrt12.OuterGroupPT", "Sqrt12.OuterMachine", "Sqrt12.OuterNodeBuildPT", "Sqrt12.OuterNodeEvalVM", "Sqrt12.OuterParams", "Sqrt12.OuterPrepPT", "Sqrt12.OuterQueryAlg", "Sqrt12.OuterQueryBuildPT", "Sqrt12.OuterQueryGroupVM", "Sqrt12.OuterQueryGroupVM1", "Sqrt12.OuterQueryGroupVM_P1", "Sqrt12.OuterQueryGroupVM_P2", "Sqrt12.OuterQueryGroupVM_P3", "Sqrt12.OuterQueryHelpers", "Sqrt12.OuterQueryVM", "Sqrt12.OuterVMKit", "Sqrt12.PTKit", "Sqrt12.PadicLift", "Sqrt12.ParamsPT", "Sqrt12.QuadFormBuild", "Sqrt12.QuadGaussPT", "Sqrt12.QuadraticGauss", "Sqrt12.QuadraticGaussFull", "Sqrt12.SeriesOps", "Sqrt12.ShellWeightPT", "Sqrt12.ShortBoxMath", "Sqrt12.ShortBoxPT", "Sqrt12.ShortBoxPTAcc", "Sqrt12.ShortBoxPTCore", "Sqrt12.SphereGroupBridge", "Sqrt12.SphereGroupExp", "Sqrt12.SphereRecovery", "Sqrt12.SphereSearch", "Sqrt12.SphereSearchEquiv", "Sqrt12.SphereSearchPT", "Sqrt12.StackLoop", "Sqrt12.TateSphereBridge", "Sqrt12.Theorem12", "Sqrt12.ThetaSeries", "Sqrt12.TwoZoneDSL", "Sqrt12.TwoZoneTape", "Sqrt12.VoronoiCVP", "Sqrt12.VoronoiCVPPT", "Sqrt12.WeilModule"]
+moreLeanArgs = ["-DwarningAsError=true"]

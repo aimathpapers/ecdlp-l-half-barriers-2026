@@ -1,0 +1,6 @@
+START 2026-12-19T16:18:21Z
+replaying Sqrt12.Theorem12 with --fresh
+real 641.64
+user 618.30
+sys 8.54
+EXIT 0 2026-12-19T16:29:02Z

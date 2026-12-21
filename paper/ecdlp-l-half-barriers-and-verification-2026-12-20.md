@@ -1,0 +1,339 @@
+# Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ Elliptic-Curve Discrete Logarithm Algorithms
+
+**Date:** December 20, 2026  
+**Companion artifacts:** Reproducible Python verification scripts, Lean 4 build patch & kernel-replay logs under `Astra_Developments/explorations/` (manifest in Appendix A).
+
+---
+
+## Abstract
+
+On December 15–16, 2026, two unrefereed, primarily AI-generated preprints—by Kaiyi Zhang (`hexagon:2612.02490`) and Eike Kiltz (`hexagon:2612.03048`)—proposed the first worst-case $L_q[1/2]$ classical algorithms for the elliptic-curve discrete logarithm problem (ECDLP) over arbitrary finite fields, with leading constants $\sqrt{12}$ and $2$, respectively. Because the asymptotic leading term $\exp(2\sqrt{\ln q\ln\ln q})$ evaluates to roughly $2^{87.5}$ at $256$ bits—well below Pollard's rho ($2^{128}$)—an urgent question immediately arose in the cryptography and complexity communities: *how close are these algorithms to threatening deployed 256-bit elliptic curves, and how easily can the constant $2$ or the exponent $1/2$ be improved?*
+
+We present a rigorous theoretical, computational, and formal-verification analysis of the Zhang–Kiltz framework, establishing five main results:
+
+1. **Concrete 256-bit lower bound on Kiltz's algorithm ($\ge 2^{1046}$ operations).** Independent of unspecified $O(\cdot)$ constants in the lattice-Gaussian routine, Kiltz's precision schedule locks the short-box reduction depth at $k = 8$ at $n = 259$, inflating the lattice rank from $s = 55$ to $r = 429$ and forcing at least $N_p^{\mathrm{lower}} \ge 2^{617.6}$ enumerated paths. Including the $2^r$ parity classes of Theorem G.1 yields a structural lower bound of at least $2^{1046.6}$ operations ($\log_2 D_* \ge 938.5$ bits) for Kiltz's proof-described algorithm—over $2^{918}$ times slower than Pollard's rho. Even with a *free* Gaussian sum and *zero* short-box tower, the 13 non-Gaussian algebraic-geometry residual terms in an explicit instantiation total $\approx 4{,}261$ bits (every term individually exceeding the $19.9$-bit budget below $2^{128}$).
+2. **Architectural rigidity of $c = 2$ and the $L[1/2]$ exponent.** Inside the Zhang–Kiltz cost profile $T \le D_* Y^\kappa n^{\beta d}$ ($\kappa = 2, \beta = 1/2$), we close every natural sub-$2$ lever on the $\kappa$-side: we refute the conjecture that the common-weight support $H_d$ (Zhang Lemma 6.1 / Kiltz Lemma A.1) shrinks from $O(dB^2)$ to $O(dB)$—exhibiting an explicit counterexample $H_{\min}(1, 52901) = 53329 > B$ driven by Landau–Ramanujan sparsity of sums of two squares ($H_{\min}(1,B) \sim 0.30\,B\sqrt{\ln B}$) and establishing $\dim V_d = \Theta_d(B^2)$ for $d \ge 2$; we show that Fourier-side table compression saves zero frequencies at Kiltz's parameters (full rank); we rule out non-radial positive-definite quadratic statistics; and we prove that generalizing Kiltz's $E^4$ complete-sum construction to $E^{2k}$ admits an affine maximal-isotropic pencil **if and only if $k$ is even**, leaving $\kappa = 2$ and $c = 2$ invariant. Three elementary AM–GM / Cauchy–Schwarz lemmas show that deterministic covering ($d\log_2 Y \ge n$) locks the framework at $L[1/2]$.
+3. **Parameterized complexity of incomplete Box–Gauss sums (the sole surviving asymptotic lever).** The single remaining lever that could reduce the worst-case constant from $2$ to $0$ (time $2^{O(\sqrt{n})}$) is $\mathrm{BoxGauss}(d, L, N, M)$: evaluating $\sum_{x \in \prod [a_i, a_i+L_i)} e^{-\pi G(x)} e(Q(x))$ in $2^{O(d)}\operatorname{poly}(\log L, \log N, M)$ time. We prove that unparameterized $\mathrm{BoxGauss}$ is $\mathrm{FP}^{\#\mathrm{P}}$-complete; tighten the Montanaro–Bu–Koh IQP reduction via sparse circuits to prove **$2^{\Theta(d)}$ complexity at $L = 2$ under #ETH**; and prove a **compression barrier**: under #ETH, any reduction from $L = 2$ to $(d', L')$ must satisfy $d'\log_2(1 + \log_2(2L') + \log_2(n'+2)) = \Omega(d)$, pinning the sharpest possible refutation at $d' = \Theta(n/\log\log L')$ and showing hardness lives at $L = 2$ while Zhang's algorithm wins only at $L \gg \log n$. On the algorithmic side, we prove that multivariate Hiary/Poisson loses $|\det B|$ per step (median $1.7 \times 10^5$ at $m=48$ for dense $B$) and breaks bump closure, discrete integration by parts does not close, and $3/5$ shell contraction is optimal in its family.
+4. **Independent Lean 4 kernel verification of Zhang's unannounced `Sqrt12` proof.** While Zhang's published 508-module `ec-dlog-lean` establishes only an existential constant $\exists c > 0$, we identify the exact 12 missing `ECIdentity` modules required to repair the broken build script of his unannounced 85-module, 134,645-line `Sqrt12/` tree, compile it cleanly under Lean `v4.30.0-rc2` (`-DwarningAsError=true`, 0 warnings), and complete a full `leanchecker --verbose --fresh Sqrt12.Theorem12` kernel replay with standard axioms `[propext, Classical.choice, Quot.sound]` for `SearchAt (Real.sqrt 12)`—while documenting its noncomputable `Classical.choose` overhead and human-reviewed specification caveats. We also report a 19/19 numerical verification of Kiltz §16–§21 in characteristic $0$ (uncovering severe numerical ill-conditioning at $\tau = i$ vs. 40-order separation at $\tau = 0.2i$) and catalog the substantial portions of Kiltz (§4–§15, §18 frame coherence, mod-$p$ reduction, §23) that remain unverified.
+5. **Audit and reframing of Zhang's Chinese smooth-order supplement.** Zhang's research supplement contains an unreviewed subfamily bound of $L_q[16/49, O(1)]$ ($16/49 < 1/3$) for $q^{1-o(1)}$ curves over almost all prime and prime-square fields. We verify the analytic engine (`four-sevenths`, modulo Ford 2002), optimize its asymptotic threshold by 10 orders of magnitude ($L = \ln P \ge 10^{27.5} \to 10^{17.35}$; two-layer `nested-blocks` requires $L \ge 10^{29.86}$ as written, $10^{27.24}$ sharpened), and place it in its proper classical context: it is **not** an average-case or positive-density sub-$L[1/2]$ result (density is $q^{-o(1)} \to 0$; prime-order curves fail every non-vacuous check), but rather an unconditional, deterministic, polynomial-space derandomization of the classical Pohlig–Hellman (1978) + Lenstra ECM (1987) pipeline.
+
+---
+
+## 1. Introduction
+
+Until late 2026, the best known classical algorithms for the elliptic-curve discrete logarithm problem (ECDLP) over general prime fields $\mathbb{F}_p$ remained generic square-root methods—Pollard's rho (1978) in $O(\sqrt{r})$ group operations—matching Shoup's (1997) generic-group lower bound $\Omega(\sqrt{r})$ for a prime-order subgroup of size $r$. Non-generic index-calculus attacks (Gaudry, Enge–Gaudry, Diem) achieved subexponential time only over special extension-field families $\mathbb{F}_{q^d}$ with growing extension degree $d$ or on high-genus curves.
+
+In December 2026, two distinct waves of AI-assisted preprints broke the $O(\sqrt{q})$ worst-case barrier over prime fields:
+
+- **Tensor-network contraction wave (early Dec 2026).** Akshima et al. (ePrint 2026/3187) gave expected time $2^{O(b/(\log b)^{1/4})}$ for $b$-bit prime fields via Boolean tensor networks; Liu–Zhang–Ren (ePrint 2026/3020, corrected by Saroha, ePrint 2026/3145) gave $2^{O(b/\sqrt{\log\log b})}$ under a contraction hypothesis; Kaarelson gave $p^{2/m+o(1)}$ for fixed $m \ge 2$. All of these remain strictly above $L_q[1/2]$ and explicitly "galactic."
+- **Theta-series / lattice Gaussian-sum wave (Dec 15–16, 2026).** Kaiyi Zhang (`hexagon:2612.02490`) presented a deterministic single-tape algorithm solving ECDLP over any finite field $\mathbb{F}_q$ in worst-case bit time
+  $$L_q[1/2, \sqrt{12}] = \exp\!\Big((\sqrt{12} + o(1))\sqrt{\ln q \ln\ln q}\Big),$$
+  accompanied by a 508-module Lean 4 formalization (`ec-dlog-lean`) proving an *existential* bound $\exists c > 0,\; L_q[1/2, c]$ for a related algorithm. Within 24 hours, Eike Kiltz (`hexagon:2612.03048`, explicitly disclosing heavy assistance from GPT 6.3 Astra and noting most parts had not been human-checked) lowered the leading constant to $2$: deterministic $L_\ell[1/2, 2]$ given prime $\ell = \operatorname{ord}(P)$ (Theorem 1.1), and Las Vegas $L_q[1/2, 2]$ in general without a factored group order (Corollary 1.2).
+
+At $b = 256$ bits, the asymptotic leading terms are striking:
+$$\log_2 \exp\!\big(c\sqrt{\ln(2^{256})\ln\ln(2^{256})}\big) \approx \begin{cases} 151.5 & (c = \sqrt{12}), \\ 87.5 & (c = 2), \end{cases}$$
+against Pollard's rho at $128$ bits (with crossover at $b \approx 387$ bits for $\sqrt{12}$ and $b \approx 97$ bits for $c = 2$; beating rho at 256 bits requires $c < 2.93$ in the leading term). Unsurprisingly, commentators—including Scott Aaronson, who asked *"how little would need to improve at this point, for Bitcoin to be in danger?"*, and follow-up authors proposing to shrink Zhang's weight-table support from $O(hB^2)$ to $O(hB)$—immediately focused on whether tightening constants could produce a practical 256-bit attack.
+
+This paper provides a systematic answer. Every claim below is labeled by its epistemic status (**Proved**, **Computed** via exact reproducible scripts, **Kernel-Checked** in Lean 4, or **Audited** against unrefereed manuscripts). Table 1 summarizes our findings.
+
+| Topic | Main finding | Status | Sec. |
+|---|---|---|---|
+| Kiltz 256-bit cost ($n=259$) | Lower bound $\ge 2^{1046.6}$ work ($\log_2 D_* \ge 938.5$); est. upper bound $\approx 2^{17099}$; 13 non-Gaussian terms $= 4{,}261$ bits | Proved (alg.) + Computed | §3 |
+| Lemma 6.1 / A.1 support | **Refuted.** Counterexample $H_{\min}(1,52901)$ $= 53329 > B$; $H_{\min}(1,B)$ scales as $0.30\,B\sqrt{\ln B}$; $\dim V_d = \Theta_d(B^2)$ for $d \ge 2$ | Proved + Computed | §2.2 |
+| Fourier & non-radial weights | Minimal DFT support $|S| = \dim V_d = \Theta(B^2)$ (raw & enveloped); full rank at Kiltz params; all PD $Q$ are $\Theta(B^2)$ | Computed (exact mod $q$) | §2.2 |
+| Higher sums on $E^{2k}$ | Affine isotropic pencil exists **iff $k$ is even** ($E^{4m}$); $L_V \cong \mathbb{Z}^{2k}$ fails typically at $2k \ge 12$; $\kappa=2, c=2$ invariant | Proved + Computed | §2.3 |
+| $L[1/3]$ in Zhang–Kiltz | Blocked by deterministic covering + AM–GM / Cauchy–Schwarz floors | Proved | §2.1 |
+| $\mathrm{BoxGauss}$ complexity | $\mathrm{FP}^{\#\mathrm{P}}$-complete; $2^{\Theta(d)}$ at $L=2$ (#ETH); compression barrier $d'\log\log L' = \Omega(d)$; open for $L \gg \log n$ | Proved | §4 |
+| `Sqrt12` Lean 4 tree | 12 missing `ECIdentity` modules found; 85/85 build + `leanchecker --fresh Sqrt12.Theorem12` exit 0, standard 3 axioms | Kernel-Checked | §5.1 |
+| Kiltz §16–§21 check | 19/19 PASS at $\tau = 0.2i$; ill-conditioned at $\tau = i$ ($\ell \ge 37$); §4–§15, §18 frames, mod-$p$, §23 unaudited | Computed | §5.2 |
+| Zhang Chinese supplement | Deterministic $L_q[16/49]$ on a **density-zero** $q^{1-o(1)}$ smooth-order subfamily; engine $L \ge 10^{17.35}$ (`nested-blocks` §2: $10^{29.86}$); PH + ECM pipeline | Audited + Computed | §6 |
+
+---
+
+## 2. Architectural Rigidity of $c = 2$ and the $L[1/2]$ Barrier
+
+Let $n = 3 + \lceil \log_2 q \rceil$ (or $3 + \lceil \log_2 \ell \rceil$), $\lambda = \log_2 n$, and $X_n = \sqrt{n\lambda}$, so that $L_q[1/2, c] = 2^{(c + o(1))X_n}$ asymptotically (since $\sqrt{\ln q \ln\ln q}/\ln 2 \sim X_n$). Both Zhang and Kiltz expand the unknown scalar $x \in [0, \ell)$ in base $Y = B^g$ across $d$ positions ($Y^d \ge 2^n$), where $a = \lceil \sqrt{n}\rceil$, $g = \lceil a/d \rceil$, $A_{\mathrm{rad}} = 2^{\lceil n/(2a)\rceil}$, and $B = A_{\mathrm{rad}}^2 + 1$.
+
+Write $D_* = 2^{O(\sqrt{n})}$ for factors whose logarithms are $o(X_n)$. The total cost in both papers takes the product form
+$$T \;\le\; D_* \cdot \underbrace{Y^{\kappa}}_{\text{frequencies / nodes}} \cdot \underbrace{n^{\beta d}}_{\text{interval groups}}, \qquad \log_2 T = \kappa \log_2 Y + \beta d \log_2 n + O(\sqrt{n}),$$
+with $(\kappa, \beta) = (6, \frac{1}{2})$ (plus an array-access term $Y^{10}$) in Zhang, and $(\kappa, \beta) = (2, \frac{1}{2})$ in Kiltz. Setting $d = \alpha\sqrt{n/\lambda}$ and $\log_2 Y = (n/d)(1+o(1)) = X_n/\alpha$ gives
+$$\frac{\log_2 T}{X_n} = \frac{\kappa}{\alpha} + \beta\alpha + o(1) \;\ge\; 2\sqrt{\kappa\beta} + o(1),$$
+attained uniquely at $\alpha^* = \sqrt{\kappa/\beta}$. Kiltz's reduction from $\sqrt{12}$ to $2$ arises strictly from replacing Zhang's elliptic-net denominator weight by a sum of four theta functions on $E^4$, which removes Zhang's $Y^2$ interpolation nodes ($\kappa: 6 \to 4$) and halves the base-$B$ digit depth from $2g$ to $g$ ($\kappa: 4 \to 2$). At $(\kappa, \beta) = (2, \frac{1}{2})$, the constant $2 = 1 + 1$ splits equally between the $Y^2$ frequency count ($2\log_2 Y = X_n$) and the $n^{d/2}$ interval expansion ($\frac{d}{2}\log_2 n = X_n$).
+
+### 2.1 Why the Architecture Cannot Reach $L[1/3]$
+
+Every known $L[1/3]$ algorithm in computational number theory (NFS, FFS) achieves exponent $1/3$ by combining algebraic norm compression ($n \to n^{2/3}$), a smoothness/rare-event probability $\rho(u) = u^{-u}$, and sparse linear algebra. The Zhang–Kiltz architecture has none of these: its weights are exact ($\sum a(w) F(j(w)) = D_w \sum F(j)$, total weight $1$) and it must deterministically cover all $2^n$ candidate indices.
+
+**Theorem 2.1 (Architectural Floors).**
+1. *(AM–GM floor)* Suppose a query's log-cost satisfies $\sum_{i=1}^r (\kappa_i u_i + \frac{d_i}{2}\lambda)$ with $u_i = \log_2 Y_i \ge 0$, $d_i \ge 0$, and deterministic covering $\sum_{i=1}^r d_i u_i \ge n$. Then the log-cost is at least $\sqrt{2\kappa_{\min}}\,X_n$, with equality only when a single coordinate carries all of $n$.
+2. *(Additive splitting / 2-D scalar decompositions)* Partitioning $n = \sum_{i=1}^r n_i$ across $r$ independent positional expansions (including mixed-radix expansions, 2-D chains, or GLV endomorphism splits $x = x_1 + x_2\phi$) yields log-cost at least $\sum_{i=1}^r \sqrt{2\kappa_i n_i \lambda} \ge \sqrt{2\kappa_{\min}}\,X_n$ (degrading by $\sqrt{r}$ for a forced equal split).
+3. *(Per-query floor)* Any query summing over a box of $2^{n'}$ indices under this cost profile requires $\exp(\Theta(\sqrt{n'\log n'}))$ time; hence an outer loop over a factor base of size $L = L_q[1/3]$ cannot lower the exponent below $1/2$ unless $n' = o(n)$ (i.e., unless a genuine rare-event relation predicate replaces covering).
+
+*Proof.* For (1), AM–GM on each coordinate gives $\kappa_i u_i + \frac{d_i}{2}\lambda \ge \sqrt{2\kappa_i \lambda}\,\sqrt{u_i d_i}$. Summing over $i$ and using $\sum_i \sqrt{u_i d_i} \ge \sqrt{\sum_i u_i d_i} \ge \sqrt{n}$ yields the claim; strict subadditivity of $\sqrt{\cdot}$ forces equality onto a single coordinate. (2) follows identically from $\sum \sqrt{n_i} \ge \sqrt{\sum n_i}$ (with equality for equal splits giving $\sqrt{r}\sqrt{n}$). (3) applies (1) with $n \mapsto n'$. $\square$
+
+*Remark (Why multiplicative decompositions fail).* Attempting an NFS-like multiplicative split $x = x_1 x_2$ breaks all three pillars of the evaluation machinery: (i) elliptic-net degree bounds (`lemma:net`) require indices to be *affine* in the summation variables; a bilinear index raises the degree from $O(s^2 Y^2)$ to $2^{\Theta(n)}$; (ii) the lattice Gaussian routine requires a quadratic phase $Q$ of degree $\le 2$; and (iii) balanced-digit isolation (`lemma:isolation`) has no multiplicative analogue.
+
+### 2.2 Closing Every Lever on the $\kappa = 2$ (Frequency / Weight-Table) Side
+
+The factor $Y^2 = B^{2g}$ comes exclusively from the length $H_d + 1$ of the common-weight table in Zhang Lemma 6.1 / Kiltz Lemma A.1: for $A$ even, $B = A^2 + 1$, and $z \in (\mathbb{Z}/B)^d$, define the shell representation count
+$$a_j(z) := \#\big\{(v, w) \in \mathbb{Z}^{2d} : v + Aw \equiv z \pmod B,\; \|v\|^2 + \|w\|^2 = j\big\},$$
+and let
+$$H_{\min}(d, B) := \min\big\{H \ge 0 : \mathbf{1} \in \operatorname{span}_{\mathbb{Q}}\{a_j : 0 \le j \le H\}\big\}.$$
+Lemma A.1 bounds $H_{\min}(d, B) \le H_d := \lfloor d(4B)^2/12\rfloor = \lfloor \frac{4}{3} d B^2 \rfloor$ via the valence formula on $\Gamma_1(4B)$ (index $\sim B^2$). If $H_{\min}(d, B)$ were $O(dB)$, then $N_f = (H_{\min}+1)^g$ would drop from $Y^2$ to $Y$, immediately lowering Kiltz's worst-case constant from $2$ to $\sqrt{2} \approx 1.414$. At tiny $B \le 257$ and $d = 1$, $H_{\min}(1, B)/B$ sits in $[0.20, 0.53]$, tempting multiple independent observers (including public commenters on Zhang's preprint) to conjecture $H_{\min}(d, B) = O(dB)$.
+
+**Finding 2.2 (Refutation of $H_d = O(dB)$).** *The conjecture $H_{\min}(d, B) = O(dB)$ is false both for $d = 1$ and for $d \ge 2$, for two distinct structural reasons:*
+
+1. **For $d = 1$: Landau–Ramanujan sparsity forces $H_{\min}(1, B) \sim c_1 B\sqrt{\ln B}$.**  
+   Because $L_B = \{(v,w) : v + Aw \equiv 0 \pmod B\}$ is the Gaussian-integer ideal $(A - i)\mathbb{Z}[i]$, multiplication by $i$ is an isometry sending coset $z \mapsto Az$, giving $n_{\mathrm{orb}} = (B+3)/4$ distinct theta columns $\theta_z$. Since $a_j \equiv 0$ unless $j$ is a sum of two squares, $\operatorname{rank}\{a_j : j \le H\} \le S(H) := \#\{j \le H : j = v^2 + w^2\}$. By the Landau–Ramanujan theorem, $S(H) \sim K_0 H/\sqrt{\ln H}$ ($K_0 \approx 0.7642$), so reaching rank $n_{\mathrm{orb}} \approx B/4$ requires $H \gtrsim \frac{1}{4 K_0} B\sqrt{\ln B} \approx 0.327\,B\sqrt{\ln B}$. Exact blocked elimination modulo two independent primes ($p = 1000003$ and $999983$, full rank verified throughout) confirms $H_{\min}(1, B)/(B\sqrt{\ln B}) \to 0.306$ and yields the explicit counterexample:
+   $$A = 230,\quad B = 52{,}901 \implies H_{\min}(1, 52901) = \mathbf{53{,}329} > B.$$
+
+2. **For $d \ge 2$ (the algorithmic regime): $\dim V_d = \Theta_d(B^2)$.**  
+   By Lagrange's four-square theorem, every $j \ge 0$ is a sum of $2d$ squares for $d \ge 2$, so sum-of-squares sparsity disappears. Instead, the theta column space $V_d = \operatorname{span}\{\prod_{i=1}^d \theta_{z_i}\} \subseteq \operatorname{Sym}^d V_1$ has dimension $\Theta_d(B^2)$ ($\dim V_2 = \binom{n_{\mathrm{orb}}+1}{2} - O(n_{\mathrm{orb}}) = \frac{1}{32}B^2(1+o(1))$), and empirically $H_{\min}(d, B) \in [0.67, 1.00]\cdot \dim V_d$. Already at $B = 37, d = 2$, $H_{\min}(2, 37) = 40 > 26 = 2 H_{\min}(1, 37)$ (refuting $H_{\min}(d, B) = dH_{\min}(1, B)$); at $B = 257, d = 2$, $H_{\min}(2, 257) = 1472$ ($\dim V_2 = 2035$).
+
+| $d$ ($H_{\min} / \dim V_d$) | $B=5$ | $17$ | $37$ | $65$ | $101$ | $257$ | Growth |
+|---|---:|---:|---:|---:|---:|---:|---|
+| $d=1$ | $1/2$ | $5/5$ | $13/10$ | $29/17$ | $41/26$ | $136/65$ | $0.30\,B\sqrt{\ln B}$ |
+| $d=2$ | $2/3$ | $10/15$ | **$40/54$** | $98/144$ | $248/350$ | $1472/2035$ | $\Theta(B^2)$ |
+| $d=3$ | $3/4$ | $31/34$ | $163/164$ | $477/478$ | — | — | $\Theta(B^2)$ |
+
+**Finding 2.3 (Non-radial quadratic statistics and Fourier-side sparsity are also closed).**
+
+- *Non-radial positive-definite quadratic forms $Q$ on $\mathbb{Z}^{2d}$ (`E1`):* Positive definiteness is required for Kiltz's Gaussian envelope (B.2) to decay. For every $Q$, $H_{\min}^{(Q)}(d, B) \ge \rho(Q) := \max_z \min\{Q(x) : x \equiv z \pmod{L_B}\}$ (the covering radius). Forms that couple residues linearly are not well-rounded on $L_B$ and immediately have $\rho(Q) = \Theta(B^2)$ (e.g., $\rho \approx B^2/2$ at $d=2, B=257$). For all six well-rounded non-radial forms tested ($\rho(Q) = \Theta(B)$), exact modular elimination gives $H_{\min}^{(Q)}/B^2 \in [0.022, 0.40]$ with log–log slopes $1.8$–$2.0$ in $B$.
+- *Fourier-side frequency support (`F1`):* Since Kiltz counts *Fourier frequencies* $|S|$ satisfying $\mathbf{1} = \sum_{b \in S} \alpha_b A_b$ where $A_b(z) = \sum_j a_j(z)\zeta^{bj}$ (not primal table support), one might hope for sparse Fourier support $|S| = B^{1+o(1)}$. Exact DFT computations over $\mathbb{F}_q$ ($q \equiv 1 \pmod{L_0}$, $L_0 = H_d+1$) for $d \in \{1,2,3\}$ and $B \le 101$—testing raw tables, exponentially enveloped tables $a_j \rho^j$ ($\rho \in \{2,3,5,7\}$, modeling Kiltz (B.2)), and finer grids $L' = 2L_0, 4L_0$—show that $|S| = \dim V_d = \Theta(B^2)$ for $d \ge 2$, and the actual B.4 weight vector $c$ has **full** DFT support $|\operatorname{supp}\hat c| = L_0$ (forced by the uncertainty principle $|\operatorname{supp} c|\cdot|\operatorname{supp}\hat c| \ge L_0$). Crucially, at Kiltz's actual algorithmic parameters ($n = 259, d = 11, B \ge 1025$),
+  $$\binom{n_{\mathrm{orb}} + d - 1}{d} \ge 1.0 \times 10^{19} \;\gg\; H_d + 1 \approx 1.5 \times 10^7,$$
+  so the $a_j$ rows are **full rank** ($\dim V_d = H_d + 1$) and Fourier-side compression saves **zero** frequencies.
+
+### 2.3 Higher Complete Sums on $E^{2k}$
+
+Kiltz's outer layer evaluates two nested complete sums over a maximal isotropic plane $V_X \subset \mathbb{F}_\ell^4$ using a product of four theta functions on $E^4$. A natural question is whether generalizing from $E^4$ to $E^{2k}$ amortizes the frequency count across $k$ generators.
+
+**Theorem 2.2 (Isotropic Pencil Parity Obstruction).** *Let $\ell$ be an odd prime, and equip $\mathbb{F}_\ell^{2k}$ with a split symmetric bilinear form $(\cdot, \cdot)$. Suppose $V_X = \operatorname{rowspace}(A + XB) \subset \mathbb{F}_\ell^{2k}$ ($X \in \mathbb{F}_\ell$) is an affine 1-parameter family of maximal isotropic $k$-dimensional subspaces with $V_X \cap V_{X'} = \{0\}$ for all $X \neq X'$, and $\ell > k + 1$. Then **$k$ is even**. Conversely, for every even $k = 2m$, such a family exists.*
+
+*Proof.* Since $O^+(2k, \ell)$ acts transitively on maximal isotropic subspaces, assume $V_0 = \langle e_1, \dots, e_k\rangle$ in a hyperbolic basis where the Gram matrix is $G = \begin{pmatrix} 0 & I_k \\ I_k & 0 \end{pmatrix}$. After row operations, $A = [I_k \mid 0]$ and $B = [C \mid D]$ for $k\times k$ blocks $C, D$. Isotropy of $V_X$ for all $X$ yields
+$$(A + XB)G(A + XB)^\top = X(D^\top + D) + X^2(CD^\top + DC^\top) = 0,$$
+so $D^\top = -D$ is **skew-symmetric**. Wherever $\det(I_k + XC) \neq 0$, $V_X$ is the graph of $f(X) = X(I_k + XC)^{-1} D$. Because $\det(I_k + XC)$ has degree $\le k$ and value $1$ at $X = 0$, and $\ell - 1 > k$, there exists $X_0 \in \mathbb{F}_\ell^\times$ with $\det(I_k + X_0 C) \neq 0$. Since $V_{X_0} \cap V_0 = \{0\}$, $f(X_0)$—and hence $D$—must be invertible. An invertible skew-symmetric $k\times k$ matrix exists over $\mathbb{F}_\ell$ if and only if $k$ is even. Conversely, for $k = 2m$, $C = 0$ and $D = \operatorname{diag}(J, \dots, J)$ with $J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ gives $V_X = \operatorname{graph}(XD)$, which is maximal isotropic and satisfies $V_X \cap V_{X'} = \{0\}$ for $X \neq X'$. $\square$
+
+*(Why affine in $X$ is forced: the algorithm can evaluate $[a + bx]P = [a]P + [b]Q$ from $P, Q$ without knowing $x$, whereas quadratic dependence in $X$ would require $[x^2]P$.)*
+
+Thus $E^4$ is the minimal abelian power admitting Kiltz's construction, and $E^6, E^{10}$ are impossible. Furthermore, lifting $V \subset \mathbb{F}_\ell^{2k}$ to the unimodular lattice $L_V = \ell^{-1/2}\{z \in \mathbb{Z}^{2k} : z \bmod \ell \in V\}$ (required by Kiltz Lemma 16.1 to be isomorphic to $\mathbb{Z}^{2k}$ so that $MM^\top = \ell I_{2k}$) reveals a sharp lattice-theoretic transition:
+
+- **$2k \le 8$:** $L_V \cong \mathbb{Z}^{2k}$ automatically for *every* maximal isotropic $V$ (Hermite's constant $\gamma_n < 2$ for $n \le 7$; at $2k = 8$, $L_V$ is odd because $\|\ell e_1\|^2/\ell = \ell$ is odd, ruling out the even lattice $E_8$).
+- **$2k = 12, 16$:** A random isotropic $V$ typically fails—in 20 random trials at $\ell = 13, 2k = 12$, $L_V \cong \mathbb{Z}^4 \oplus E_8$ occurred 14 times, odd min-2 unimodular lattices 5 times, and $\mathbb{Z}^{12}$ only once; at $2k = 16$, $\mathbb{Z}^{16}$ occurred 0/20 times. Only the block-diagonal family $V_X = \bigoplus_{b=1}^m V_X^{(b)}$ guarantees $L_V \cong \mathbb{Z}^{4m}$.
+- **Cost invariance:** Crucially, the number $4$ never enters the frequency exponent: $N_f = (H_d+1)^g$ lives strictly in the inner digit table, and $k$ nested complete sums cost $D_*^{k-1} T$. Hence $\kappa = 2$ and $c = 2$ remain unchanged for every $E^{4m}$.
+
+---
+
+## 3. Concrete 256-Bit Costs: Why Kiltz's "$2^{87}$" Costs at Least $2^{1046}$
+
+Kiltz's Remark 1.3 notes that $\exp(2\sqrt{\ln\ell \ln\ln\ell}) \approx 2^{87}$ at 256 bits while warning that hidden constants are large. Because that number fueled immediate speculation that 256-bit ECC was nearly broken, we extract both a **constant-free structural lower bound** on Kiltz's described algorithm and an explicit accounting of the hidden factor $D_* = 2^{O(\sqrt{n})}$.
+
+At $n = 259$ (256-bit $\ell$), Kiltz eq. (2.1) selects:
+$$a = \lceil\sqrt{259}\rceil = 17,\quad d = \left\lceil\sqrt{\frac{4\cdot 259}{\lceil\log_2 259\rceil}}\right\rceil = 11,\quad g = \lceil 17/11\rceil = 2,\quad A_{\mathrm{rad}} = 256,\quad B = 65537,\quad Y = B^2 = 2^{32},$$
+with $s = 2gd + d = 55$ original digit variables and $m = 2d = 22$ short-box variables ($d$ Fourier indices $j_i$ and $d$ reciprocal indices $k_i$ in App. D.4). Already before any hidden constants, integer rounding lifts the leading term from $87.47$ bits (asymptotic $L_q$) and $91.13$ bits ($2X_{259}$) to
+$$E_{\mathrm{Kiltz}} = 2\log_2 Y + \frac{d}{2}\log_2 n = 64.00 + 44.09 = \mathbf{108.09\text{ bits}}$$
+(leaving a $19.91$-bit budget below Pollard's rho; tuning $d = 9$ improves $E_{\mathrm{Kiltz}}$ to $100.08$ bits and the budget to $27.92$ bits; the continuous relaxation cannot exceed a $36.87$-bit budget).
+
+### 3.1 Structural Lower Bound Independent of Unspecified $O(\cdot)$ Constants
+
+**Proposition 3.1 (Lower Bound on Kiltz's Proof-Described Algorithm at $n = 259$).** *The algorithm explicitly specified by Kiltz (`2612.03048v1`, §2 & Appendices A–J) performs at least $2^{1046.6}$ elementary operations at $n = 259$—corresponding to $\log_2 D_* \ge 938.5$ bits ($K = \log_2 D_*/\sqrt{n} \ge 58.3$)—independent of the unspecified $O(\cdot)$ constants in Appendices F–H.*
+
+*Derivation (`B2`, `F7`).* Every quantity below is fixed by the explicit equations of Kiltz Appendices A, B, D, E, G, and I:
+1. **Precision floor locks $k = 8$.** In App. A, $H_d = \lfloor 11(4\cdot 65537)^2/12\rfloor = 6.299 \times 10^{10}$, giving $\log_2 B_* = s\log_2(1 + \lceil\sqrt{2(H_d+1)}\rceil) = 1{,}014.0$ bits. In App. I.1, the precision $P$ satisfies $P \ge 5 a_{\mathrm{tab}} P_f$ where $a_{\mathrm{tab}} \ge g + 1 = 3$ tables (the $g = 2$ digit tables plus the top-ball/generator tables) and $P_f = P_0 + \lceil\log_2 B_*\rceil + a_{\mathrm{tab}}\lceil\log_2 A_*\rceil + 12 \ge 3{,}856$, forcing $P \ge 57{,}841$ bits. Since $B_0 = \max(J, A_1) \ge A_1 \ge 64J = 512 R^2$ with $R \ge P$, we have $\lceil\log_2(2B_0)\rceil > 35$, whereas reducing $k$ below $8$ requires $(3/5)^7 \lceil\log_2(2B_0)\rceil \le 1$, i.e., $\lceil\log_2(2B_0)\rceil \le 35$. Hence **$k = 8$ is forced** inside the proof's schedule.
+2. **Exact lattice rank.** By App. E, the unrestricted Gaussian lattice rank per frequency is exactly
+   $$r = s + m + 2mk = 55 + 22 + 2\cdot 22\cdot 8 = \mathbf{429},$$
+   of which $352$ variables ($82.1\%$) come solely from the short-box reduction tower.
+3. **Path count and Gaussian parity classes.** Each of the $k = 8$ reductions expands $\prod_{i=1}^m H(y_i)$ into $3^m$ signed terms, App. D.4 expands $2^m$ endpoint choices, and the final ball $\|u\|^2 \le m W_k^2$ contains the cube $\{0, \dots, W_k\}^m$ (with $W_8 \le 2\cdot 41^{5/2} \approx 21{,}527$, yielding upper bound $N_p = (2\cdot 3^8 \lceil 24(1+W_8)\rceil)^{22} = 2^{718.5}$ and strict lower count $N_p^{\mathrm{lower}} \ge 2^{22} \cdot 3^{176} \cdot (W_8+1)^{22} = \mathbf{2^{617.6}}$). Even before multiplying by the frequency loop $N_f \ge (8\cdot 2\cdot (H_d+1))^2 = 2^{79.74}$, Theorem G.1 averages over $J_0 = 2^r = 2^{429}$ parity classes per path, giving
+   $$\log_2(\text{work}) \;\ge\; 617.6 + 429 \;=\; \mathbf{1{,}046.6\text{ bits}},\qquad \log_2 D_* \;\ge\; 1046.6 - 108.1 \;=\; \mathbf{938.5\text{ bits}}.$$
+   Even ignoring $N_p$ entirely, enumerating $N_f \ge 2^{79.74}$ frequencies times $J_0 = 2^{429}$ parity classes gives $\ge 2^{508.7}$ operations ($\log_2 D_* \ge 400.6$ bits); and even at a hypothetical $k = 1$ ($r = 121$), $N_f \cdot 2^{121} \ge 2^{200.7}$. $\square$
+
+### 3.2 Upper-Bound Anatomy and the 13-Term Non-Gaussian Wall
+
+To identify which parts of $D_*$ dominate, `B2` instantiated every unspecified $O(\cdot)$ term in Kiltz Lemma 2.1 and Appendices A–J using explicit (generous) constants ($c_D = 8$, $c_F = 6 \implies c_G = 14$, $h' = 12$, $L_w^{10}$ arithmetic). Because these choices are modeling assumptions rather than theorem-grade extractions (`B2` §8), the resulting figure—$\log_2 D_* \le 16{,}991$ bits ($1056\sqrt{n}$; total $17{,}099$ bits at $n=259$, crossing rho only at $n \approx 4.55 \times 10^6$ bits; literal §15 grid over $p \approx 70{,}000$ parameters $\approx 4.0 \times 10^7$ bits)—is an *estimated instantiation*, not a sharp upper bound.
+
+Crucially, however, breaking down the core bound exposes a structural wall (`F7` §7.2):
+
+| Component of estimated $\log_2 D_*$ at $n = 259$ | Bits | Share / Budget ($\times 19.91$) |
+|---|---:|---:|
+| Gaussian evaluation $2^{14r}$ ($r=429$) + workspace scan | $12{,}012$ | $70.7\%$ ($603\times$) |
+| Short-box path count $N_p$ | $718.5$ | $36.1\times$ |
+| Generator period $b-1$, nodes, §23 calls, §15 markings, monomials (5 terms $\approx 557$–$564$ each) | $2{,}793.5$ | $140.3\times$ |
+| Polynomial arithmetic $L_w^{10}$, chart tuples $4^{4s}=4^{220}$, algebra rank $(4!)^s = 24^{55}$ | $1{,}174.4$ | $59.0\times$ |
+| Remaining 4 terms (freq. poly overhead $87.9$, $N_G$ $117.2$, aux primes $39.1$, extra balls $48.2$) | $292.4$ | $14.7\times$ |
+| **Total core (13 non-Gaussian terms without $N_p$)** | **$16{,}991$ ($4{,}261$)** | **$853\times$ ($214\times$)** |
+
+Even with a **completely free Gaussian sum** and **no short-box tower**, the remaining 12 algebraic-geometry residual terms total $4{,}261$ bits ($K \approx 265$), and *every single term* (smallest: $39.1$ bits) exceeds the entire continuous $36.9$-bit budget. Reaching $< 2^{128}$ at 256 bits therefore cannot come from constant-shaving or faster Gaussian evaluation alone: it requires rebuilding the complete-sum evaluation without the nodal-deformation / $\mathbb{P}^{255}$ / auxiliary-prime CRT machinery.
+
+---
+
+## 4. The Single Surviving Asymptotic Lever: Parameterized Complexity of Incomplete Box–Gauss Sums
+
+With $\kappa = 2$ pinned on the frequency side (§2.2–2.3), the only remaining asymptotic lever inside the Zhang–Kiltz paradigm is the $n^{d/2}$ interval-expansion factor ($\beta = 1/2$, Kiltz Theorem C.1 / Zhang Theorem `windows`). Abstracting this step isolates a clean computational problem of independent complexity-theoretic interest:
+
+> **Problem ($\mathrm{BoxGauss}(d, L, N, M)$).** Given a rational symmetric positive-definite $d\times d$ matrix $G$, a rational quadratic polynomial $Q : \mathbb{Z}^d \to \mathbb{Q}$ of period $N$ ($Q(x + v) \equiv Q(x) \pmod 1$ for $v \in N\mathbb{Z}^d$), an integer box $B = \prod_{i=1}^d [a_i, a_i + L_i)$ with $L_i \le L$, and precision parameter $M$, compute
+> $$S = \sum_{x \in B \cap \mathbb{Z}^d} e^{-\pi x^\top G x}\, e(Q(x)), \qquad e(t) := e^{2\pi i t},$$
+> to additive error $2^{-M}$.
+
+Zhang's Theorem `windows` solves $\mathrm{BoxGauss}$ in time $2^{O(d\log\log(n+4))} U(L)^d \operatorname{poly}(\log L, \log N, M)$ where $U(L) := 1 + \log_2(2L) + \log_2(n+2)$—placing $\mathrm{BoxGauss}$ in **$\mathrm{XP}$** parameterized by $d$. At Kiltz's parameters ($\log_2 L \sim X_n/2$), $U(L)^d = n^{d/2} D_*$.
+
+**Consequence for ECDLP.** If $\mathrm{BoxGauss} \in \mathbf{2^{O(d)}\operatorname{poly}(\log L, \log N, M)}$ (single-exponential **$\mathrm{FPT}$** in $d$), then $\beta \to 0$; choosing $d = a = \lceil\sqrt{n}\rceil$ and $g = 1$ collapses worst-case ECDLP from $L_q[1/2, 2]$ to **$2^{O(\sqrt{n})}$** (leading constant $c = 0$).
+
+### 4.1 Completeness, Exact #ETH Exponent at $L = 2$, and the Compression Barrier
+
+When $L_i$ is a multiple of $N$ in every coordinate (the *complete* periodic sum), $\mathrm{BoxGauss}$ is solvable in $\operatorname{poly}(d, \log L, \log N, M)$ time (Cai–Chen–Lipton–Lu; Bu–Koh Thm. 7), and any complete coordinate can be eliminated in polynomial time by completing the square. Likewise, diagonal/block-diagonal $(G, Q)$ factorize into 1-D sums solvable in $\operatorname{poly}(\log L, \log N, M)$ time (Hiary). Hardness therefore lives strictly in the **incomplete, coupled regime $1 < L < N$**.
+
+**Theorem 4.1 (Unparameterized Completeness).** *$\mathrm{BoxGauss}$ (with $d$ part of the input) is $\mathrm{FP}^{\#\mathrm{P}}$-complete.*
+
+*Proof.* *(Upper bound)* Expanding $B \subseteq \{0, 1\}^m$ ($m = d\log_2 L$) in binary, each summand $w(y) = e^{-\pi G(y)} e(Q(y))$ is computable to precision $2^{-K}$ ($K = M + m + 2$) in $\operatorname{poly}(m, K)$ time, so $S = \sum_{j \le K} 2^{-j} \#\{y : \mathrm{bit}_j(w(y)) = 1\} + O(2^{-M})$ reduces to $\operatorname{poly}(K)$ queries to $\#\mathrm{P}$.  
+*(Hardness & Linear-Size Reduction)* Let $\Phi$ be a 3-CNF on $n$ variables with $m = O(n)$ clauses, computed by a classical circuit $C$ of $s = O(n)$ gates. By Montanaro (arXiv:1607.08473, Props. 1 & 6), reversible simulation of $C$ with Toffoli gates conjugated by Hadamards produces a degree-$3$ Boolean polynomial $f_C$ on $N_1 = O(n)$ variables with **$O(n)$ cubic monomials** whose gap $\mathrm{gap}(f_C) = \sum_{x \in \mathbb{F}_2^{N_1}} (-1)^{f_C(x)}$ determines $\#\Phi$. By Bu–Koh (CMP 390 (2022), Thm. 16), replacing each $CZ$ and $CCZ$ gate by an $O(1)$-size $\{H, CS\}$ IQP gadget produces an aperiodic quadratic form $f$ on $N_2 = O(n)$ variables such that $\mathrm{gap}(f_C)$ is a known scalar multiple of the pure half-Gauss sum $Z_{1/2}(2, f) = \sum_{x \in \{0,1\}^{N_2}} i^{f(x)}$. Finally, to introduce a positive-definite Gaussian weight without altering the integer-lattice value $Z_{1/2}(2, f) \in \mathbb{Z}[i]$ (note that $e^{-\pi\varepsilon |x|^2}$ is positive real and *cannot* be absorbed into a unit phase!), set $G = \varepsilon I_{N_2}$ with $\varepsilon = 2^{-(2N_2+4)}$ and $M = 2$: on $\{0,1\}^{N_2}$, $|e^{-\pi\varepsilon |x|^2} - 1| \le \pi\varepsilon N_2$, so
+$$\big|S(\varepsilon I_{N_2}) - Z_{1/2}(2, f)\big| \le \pi \varepsilon N_2\, 2^{N_2} < \tfrac{1}{4},$$
+and rounding recovers $Z_{1/2}(2, f)$ exactly. The resulting $\mathrm{BoxGauss}$ instance has $d = N_2 = O(n)$, $L = 2$, $N = 4$, $M = 2$, and bit length $O(n)$. $\square$
+
+**Theorem 4.2 (Exact #ETH Complexity at $L = 2$).** *Assuming #ETH (that $\#\mathrm{3SAT}$ on $n$ variables and $O(n)$ clauses requires $2^{\Omega(n)}$ time), $\mathrm{BoxGauss}$ requires time $2^{\Omega(d)}$ even on instances with $L = 2, N = 4, M = O(1)$. Combined with brute force ($2^d$), the complexity at $L = 2$ is **$2^{\Theta(d)}$**.*
+
+*(This tightens the naive $\Omega(d^{1/3})$ bound one obtains from charging Bu–Koh for a generic dense cubic with $O(n^3)$ monomials.)*
+
+Crucially, Theorem 4.2 does **not** refute the FPT target $2^{O(d)}\operatorname{poly}(\log L, \log N, M)$, because $L = 2$ already has brute-force cost $2^d$. To refute $2^{O(d)}\operatorname{poly}(\log L)$ under #ETH, one must compress $n$-variable $\#\mathrm{3SAT}$ into $d = o(n)$ box coordinates of larger side $L$. Our next result pins down the exact limit of any such compression.
+
+**Theorem 4.3 (The Compression Barrier).** *Let $\mathcal{R}$ be a polynomial-time reduction mapping $\mathrm{BoxGauss}(d, L=2, N=4, M=2)$ to $\mathrm{BoxGauss}(d', L', N', M')$ of bit length $n' = \operatorname{poly}(d)$. If*
+$$d'\,\log_2\!\big(1 + \log_2(2L') + \log_2(n'+2)\big) = o(d),$$
+*then #ETH fails. In particular, $d'\log\log L' = \Omega(d)$ is necessary.*
+
+*Proof.* Running Zhang's Theorem `windows` on $\mathcal{R}$'s output runs in time $2^{O(d'\log\log(n'+4))} U(L')^{d'} (n')^{O(1)} = 2^{o(d)}$, which by Theorem 4.2 decides $\#\mathrm{3SAT}_n$ in $2^{o(n)}$ time, contradicting #ETH. $\square$
+
+**Corollary 4.4 (Where Hardness Lives, and What Naive Compression Cannot Do).**
+1. *Degrading hardness of digit-compressed half-Gauss sums:* For the family $L = N/2$, $N = 2^k$, $d = n/(k-1)$, Theorem `windows` runs in $2^{O(n\log(k + \log n)/(k-1))}$, which is $2^{o(n)}$ whenever $k = \omega(\log\log n)$. Under #ETH, these instances **cannot** be $2^{\Omega(n)}$-hard.
+2. *Kronecker obstruction to tight digit packing:* Packing $n = dk$ bits into $d$ base-$2^k$ digits $y_a = \sum_{j<k} 2^j b_{aj}$ pulls a quadratic phase $Q(y)$ back to a bit-level coefficient matrix $M = A \otimes vv^\top$ ($v = (1, 2, \dots, 2^{k-1})$)—covering only an $N^{-\Theta(n^2)}$ fraction of quadratic phases and failing to represent even the single monomial $x_1 x_2$.
+3. *The exact open target:* Brute force beats Zhang's algorithm whenever $L \lesssim \log_2 n + \log_2\log_2 n + 2$, whereas hardness is proved only at $L = 2$: **the two regimes never meet**. The sharpest possible refutation of $2^{O(d)}\operatorname{poly}(\log L)$ under #ETH is a reduction $\#\mathrm{3SAT}_n \to \mathrm{BoxGauss}$ with **$d = \Theta(n/\log\log L)$** (e.g., $d = \Theta(n/\log\log n)$ at $L = \operatorname{poly}(n)$), which would simultaneously prove $(\log L)^d$ optimal. Conversely, an unconditional $(\log L)^{\Omega(d)}$ lower bound implies $\mathrm{FP} \neq \#\mathrm{P}$ (by Theorem 4.1).
+
+### 4.2 Quantitative Obstructions on the Algorithmic Side
+
+On the constructive side, `F2` analyzed all five natural candidate routes to $2^{O(d)}\operatorname{poly}(\log L, \log N, M)$ and identified quantitative obstructions for each:
+
+1. **Multivariate Hiary / Poisson summation:** For a smoothed box with $G = gI$, $L \asymp M$, and $B = A/N$ having eigenvalues $\mu_i M \gg 1$, the Poisson dual lattice sum has Gaussian covariance $(G + BG^{-1}B)^{-1}$, giving an exact primal-to-dual point-count ratio
+   $$\frac{N_{\mathrm{du}}}{N_{\mathrm{pr}}} \;\ge\; |\det B| \qquad (\text{exact at balanced scaling}).$$
+   In $d = 1$, reducing $b \bmod 1$ enforces $|b| \le 1/2$ (contraction). In $d \ge 2$, $\det(B + S)$ is not invariant under integer symmetric shifts $S \in \mathrm{Sym}_d(\mathbb{Z})$, and for random dense symmetric $B \bmod 1$, $|\det B|$ grows super-exponentially like $(m/12e)^{m/2}$ (measured medians across 60 trials mod $2^{20}$: $0.19$ at $m=22$, **$10.4$ at $m=32$**, **$1.7 \times 10^5$ at $m=48$**). Worse, even when $|\det B| < 1$, the step is **not class-preserving**: the Fourier transform of a product of 1-D bumps times a coupled Gaussian is a convolution of 1-D transforms with a coupled Gaussian, destroying product structure after one step.
+2. **Discrete integration by parts (Lasserre face recursion):** Continuous polynomial-times-Gaussian box integrals admit $2^{O(d)}$ face-lattice recursion (Zhang `2612.01628v2` Lemma `lem:moments`) because $\partial_i e(Q) = 2\pi i(\text{linear}) e(Q)$ closes on polynomial moments. In the discrete setting, $\Delta_i e(Q) = e(Q)(e(\Delta_i Q) - 1)$ multiplies by a period-$N$ trigonometric function; expanding it costs $N^d$ modes, and Euler–Maclaurin's remainder *is* the Poisson dual sum.
+3. **Constant-depth shell recursions & rank doubling:** In Zhang's short-box Lemma (`lemma:short`), balancing $\|e\|^2 \lesssim m T^3$ against $\|w\|^2 \lesssim m W^2/T^2$ fixes $T \asymp W^{2/5}$ and $W' \asymp W^{3/5}$—so contraction exponent $3/5$ is optimal in this family ($\Omega(\log\log B_0)$ depth). A one-shot shell encoding of a box of side $B$ requires degree $H_{\min} \ge B/2$ (measured $H_{\min}/B \to 0.48$ at $A=40$), recovering brute force $B^m$. Finally, both rank doubling and Theorem `gaussian`'s single-recursive-child Gram trick rely on translation invariance of a subgroup ($\mathbb{Z}^s$ or $(\mathbb{Z}/N)^m$), which fails for a box (measured relative error $1.0$).
+
+**What remains genuinely open:** (i) Kiltz's *actual* phase matrix $Q$ is structured (built from elliptic-net bilinearities along a base-$B$ digit chain), not a random dense symmetric matrix; its actual $|\det(B+S)|$ and symplectic reduction remain untested. (ii) Kiltz Prop. 17.1 needs only a *zero vs. non-zero* decision on $\mathbb{F}_r^4$, not $591{,}283$-bit exact evaluation—opening the door to randomized or low-precision zero-testing.
+
+---
+
+## 5. Independent Verification: Lean 4 `Sqrt12` Kernel Check and Empirical Audit of Kiltz
+
+### 5.1 Rescuing and Kernel-Checking Zhang's Unannounced `Sqrt12` Lean Tree
+
+Zhang's repository contains two distinct Lean 4 artifacts whose public status was inconsistent:
+
+- The published 508-module `ec-dlog-lean` (re-checked by external kernels Nanoda and con-leche) proves `∃ c : ℝ, 0 < c ∧ SearchAt c` for a different algorithm, with an unconstrained existential compiler constant $c = 2\max(1, k)$.
+- The published `ec-dlog-sqrt12` README (`README.md:33`) and preprint (`cost.tex:176–177`) explicitly state that the explicit $\sqrt{12}$ constant has *no* end-to-end formal verification. Yet sitting unannounced inside the repository was an 85-module, 134,645-line directory (`Sqrt12/`, 3,647 lemmas/theorems, zero `sorry`, zero custom `axiom`, zero `native_decide`/`unsafe`) claiming to discharge both the `Schedule` and `LocalTape` confinement hypotheses directly against the unmodified `ECSolve.Specification` (SHA-256 `6731d092…`), with no shipped `.olean`s or build logs.
+
+**Build defect and repair (`B6`, `C1`).** As shipped, `build_sqrt12.sh` fails immediately: the closure of `Sqrt12.Theorem12` requires **12 `ECIdentity.*` modules absent from the v1 `ec-dlog-lean` tree**—10 located only in the older `ec-dlog/formal/ECIdentity/` (`Balanced`, `Cone`, `Doubling`, `Gram`, `LatticeBudget`, `Poisson`, `Residue`, `Sector`, `Shell`, `Window`) and 2 located only in `ec-dlog/research/` under non-matching module paths (`HalfGrid.lean`, `ShortWindow.lean`, imported as `ECIdentity.HalfGrid` and `ECIdentity.ShortWindow`).
+
+Copying those exact 12 files (SHA-256 hashes recorded in Appendix A) into `formal/ECIdentity/` of a clean build copy and compiling under the pinned toolchain (`leanprover/lean4:v4.30.0-rc2`, Mathlib rev `5450b53e5ddc75d46418fabb605edbf36bd0beb6`, 547-module total closure) yields:
+
+- **Clean build:** `lake build Sqrt12` with `-DwarningAsError=true` — **85/85 modules built, 0 warnings, exit 0** (32m45s wall time on 10-core Apple Silicon).
+- **Fresh kernel replay:** `lake env leanchecker --verbose --fresh Sqrt12.Theorem12` — **exit 0** (10m42s clean replay of the full 547-module closure from an empty environment).
+- **Axiom check (`Sqrt12/Audit.lean`):** All three closed top-level theorems—`theorem_1_2_order_and_search : OrderAndSearchAt √12`, `theorem_1_2_search : SearchAt √12`, and `theorem_1_2_all_fields : AllFieldsAt √12`—depend strictly on `[propext, Classical.choice, Quot.sound]`.
+
+**Scope caveats (`B6`).** Kernel acceptance establishes mathematical validity of the formal statement, with four explicit limitations: (i) the overhead constant `C_pair` ($D_* = 2^{C_{\mathrm{pair}}\sqrt{n}}$) and 176 machine components are noncomputable `Classical.choose` terms—the proof yields no explicit numeral for $D_*$ and no written-down Turing machine; (ii) the `rate` predicate's convergence clause is met by padding the clock from below with $\lceil \exp(\sqrt{12}\,\mathrm{lScale}(q))\rceil$ (legitimate since `SearchAt` only requires halting within $t(q)$); (iii) specification fidelity—that `CurveInput`, `correct`, and `SearchAt` faithfully encode ECDLP—remains human-reviewed only; and (iv) **none** of this covers Kiltz's $c = 2$ preprint or Zhang's research supplement (`FourSevenths.lean` formalizes only 17 local finite-algebra lemmas).
+
+### 5.2 Empirical Audit of Kiltz §16–§21 and Unaudited Surface
+
+Using complex uniformization ($E = \mathbb{C}/(\mathbb{Z} + \tau\mathbb{Z})$, 50-digit `mpmath`), `F6` independently tested all 19 core algebraic claims in Kiltz §16–§21 (Lemma 16.1 via independent Hermite lattice enumeration without supplying $M$; uniqueness of the 8 norm-$\ell$ vectors; Prop. 17.1 zero criterion across 7,927 torsion grid points; Thm. 19.1 nested-sum composition; §21 hyperplane enumeration, CRT polynomial recovery, and gcd extraction of $X - x$, including the $h = 3$ degenerate branch). **All 19/19 checks passed.**
+
+*Numerical conditioning finding (`F6` §3).* At $\tau = i$, nonzero values of $S_V(Z)$ scale as $q^{k_0}$ ($q = e^{-\pi} \approx 0.0432, k_0 \approx 0.9\ell$) while individual summands are $O(1)$: by $\ell = 37$, nonzero values drop to $8.6 \times 10^{-48}$, collapsing into 50-digit rounding noise and causing catastrophic misclassification. Switching to $\tau = 0.2i$ ($q = 0.533$) restores $>40$ orders of magnitude separation between zeros ($\le 6.2 \times 10^{-48}$) and nonzeros ($\ge 2.1 \times 10^{-8}$ at $\ell = 41$). This $\tau$-sensitivity is directly relevant to any low-precision zero-testing investigation.
+
+*Unaudited surface in Kiltz.* `F6` set all small-point theta frames ($\varepsilon, \rho, \tau_t$) to $1$ and worked strictly in characteristic $0$. Consequently, **Kiltz §4–§15 (algebraic geometry & specialization grid), §18 (Lemma 18.1 frame coherence), reduction mod $p$ of Prop. 17.1, and §23 (Las Vegas order handling & CRT schedule) remain completely unaudited**, and no Lean formalization of Kiltz exists.
+
+---
+
+## 6. Auditing Zhang's Smooth-Order Subfamily Supplement
+
+Attached to Zhang's preprint is a collection of Chinese research notes (`supplement/research/`) claiming sub-$L[1/2]$—even sub-$L[1/3]$, $L_q[16/49, O(1)]$—bounds on large subfamilies of curves (`nested-blocks`, `dense-blocks`, `three-quarter`, `invariant-sampling`, `polynomial-blocks`). Because these notes are easily misread as establishing an "average-case" or "positive-density" sub-$L[1/3]$ break of ECDLP, we summarize our end-to-end audit (`G1`–`G10`, `H1`–`H5`):
+
+1. **What the algorithm actually is (the classical pipeline).** Every density note executes the same three steps: (i) restrict to curves whose group order $N = \#E(\mathbb{F}_q)$ is **$2^b$-smooth**; (ii) split $N$ into blocks $\le 2^b$ via `pair-sampling`—a **derandomized Lenstra (1987) ECM** procedure using auxiliary curves modulo unknown prime factors $\ell \mid N$; (iii) apply **Pohlig–Hellman (1978)** block merging (`cyclotomic-blocks`) with Zhang's $L_\ell[1/2]$ subgroup solver on each leaf block.
+2. **Comparison to the classical baseline.** Heuristically (under the Canfield–Erdős–Pomerance smoothness heuristic in Hasse intervals), for *any* $\alpha \in (0, 1)$, there are $q^{1-o(1)}$ curves with $L_q[\alpha, 1]$-smooth order on which 1978 Pohlig–Hellman + trial division + BSGS already runs in deterministic time $L_q[\alpha, O(1)]$ (even quasipolynomial $\exp((\log\log q)^2)$). For positive density, Harman (1999) unconditionally proves a positive proportion of Hasse-interval orders are $q^\beta$-smooth for $\beta > \frac{1}{4\sqrt{e}} \approx 0.15163$; given a factorization of $N$ (e.g. via heuristic ECM/NFS), Pohlig–Hellman + Kiltz $L_\ell[1/2, 2]$ gives $c = 2\sqrt{\beta} \approx 0.779$, and $\rho(2) \approx 30.7\%$ of curves have $P^+(N) \le \sqrt{q}$, giving $c = \sqrt{2}$—beating every positive-density constant in the supplement ($c > 1.3489$ under `(Z)`).
+3. **What is genuinely new—and what is not.** The supplement's genuine contribution is narrower and purely theoretical: it makes the smooth-order route **unconditional (no RH/GRH or smoothness heuristic), deterministic, and polynomial-space**, by combining a new short-interval smooth-number proof (`four-sevenths`, audited in `G1` as sound modulo Ford 2002 Thms. 2–3 and Lemma 5.1) with two-layer derandomized ECM and Zhang's $L_\ell[1/2]$ subgroup solver. Because `four-sevenths` yields $L_q[4/7]$-smoothness (where classical PH + BSGS only gives $L_q[4/7] > L_q[1/2]$), Zhang's $L_\ell[1/2]$ solver drops the subgroup step to $L_q[2/7]$ while two-layer derandomized ECM sets the bottleneck at $L_q[(4/7)^2] = L_q[16/49]$. Crucially:
+   - **Density is zero:** $q\exp(-O(L^{3/7}l^{11/7}))/(2q) \to 0$ (rigorously via Rankin-type upper bounds as in `smooth-part` §3). No claim in the corpus is both sub-$L[1/2]$ and positive-density—not even under RH. The positive-density claims (`invariant-sampling`, `hasse-products` A2, `three-quarter` B2) are all still $L[1/2, c]$, conditional on an unrefereed fixed-width zero-free band `(Z)` (Quasi-RH), and have Dickman-heuristic density at most $0.1007$ combined ($\le 9.2 \times 10^{-6}$ for $c < 1.35$).
+   - **Thresholds are structural and galactic (`H3`):** Optimizing `four-sevenths` lowers its engine threshold from $L = \ln P \ge 10^{27.5}$ to $L \ge 10^{17.35}$ (a $10^{17.51}$-bit field) via the exact window $L_* = (6\cdot 10^{16})^{2/3} k_0^{7/3}\log L$ ($k_0 = 69$); the two-layer `nested-blocks` §2 claim ($L_q[16/49]$) requires $L \ge \mathbf{10^{29.86}}$ as written ($10^{27.24}$ sharpened).
+   - **No cryptographic impact on standard curves (`H2`, `H5`):** P-256, P-384, and secp256k1 have prime order and Curve25519 has $N = 8\ell$ ($\ell$ prime); all four fail every non-vacuous check (passing `nested-blocks`/`dense-blocks`/`polynomial-blocks` at $n=259$ only vacuously because their bit thresholds exceed $259$). Because isogenies preserve $N$, no upgrade to worst case is known.
+   - **Residual gaps & audit hygiene:** Even the unconditional claims depend on handwritten `orders.tex` Cor. row 2, a 4-line unproved $A = 1000$ amplification sketch (`G2` G4), assumed Granville–Soundararajan Prop. 2.2 (`G7`), and a repairable citation slip at `nested-blocks` line 105 (citing `hasse-products` §6 instead of `smooth-part` §6). Finally, an apparent counterexample reported by subagent `G10` in `large-pairings` §5 turned out on re-audit (`H4`) to be a false positive (`G10` counted raw directions of $V_\ell$ rather than directions satisfying $\tau_\ell(V_\ell, A_\ell) = 1$, under which $\le 2$ directions holds sharply across 933 tested cases)—illustrating the necessity of adversarial re-verification in AI-assisted audits.
+
+---
+
+## 7. Open Problems Toward a Genuine Cryptographic Breakthrough
+
+Our analysis draws a sharp line between dead ends (Lemma A.1 support, Fourier table sparsity, $E^{2k}$ complete sums, smooth-order thresholds) and the five genuinely open questions that could yield either a worst-case asymptotic breakthrough ($c < 2$ or $\alpha < 1/2$) or a practical 256-bit attack:
+
+1. **Parameterized complexity of $\mathrm{BoxGauss}(d, L, N, M)$ for $L \gg \log n$.** Settle whether $\mathrm{BoxGauss}$ admits a $2^{O(d)}\operatorname{poly}(\log L, \log N, M)$ algorithm (yielding $2^{O(\sqrt{n})}$ worst-case ECDLP) or admits a `#3SAT_n → BoxGauss` reduction with $d = \Theta(n/\log\log L)$ under #ETH (proving $(\log L)^d$ optimal). Independently, test whether **Kiltz's structured phase matrix $Q$** evades the random-matrix $|\det B|$ blow-up of §4.2, and whether **randomized / low-precision zero-testing** for Prop. 17.1 (exploiting the $\tau = 0.2i$ separation of §5.2) can collapse the $M \approx 5.9\times 10^5$-bit precision floor and the $k = 8$ short-box tower.
+2. **Complete audit and de-nodalization of Kiltz `2612.03048v1`.** Verify §4–§15, §18 non-trivial frame coherence, mod-$p$ reduction of Prop. 17.1, and §23; then test whether the verified §16–§21 skeleton ($E^4$ isotropic plane $V_X$, complete sum $S_V(Z)$, hyperplane recovery) can be evaluated directly over $\mathbb{F}_q$ or $\mathbb{Z}_p$ without nodal degeneration, $\mathbb{P}^{255}$ embeddings, or $2^{564}$-bit CRT primes.
+3. **Escaping the covering barrier via analytic box-sum relation harvesting for Semaev index calculus.** For fixed small $m = 3, 4, 5$, $\mathrm{BoxGauss}$ in dimension $m = O(1)$ is *already* polynomial time $(\log L)^m$ via Zhang's Theorem `windows`—it does not require solving large-$d$ BoxGauss! Moreover, for $m = 3$, Semaev's summation polynomial $S_3(x_1, x_2, x_R)$ is **strictly quadratic** in the elementary symmetric variables $(e_1, e_2) = (x_1 + x_2, x_1 x_2)$. Can analytic box-sum or character-sum machinery detect relations $P_1 + \dots + P_m = R$ inside an interval factor base $x(P_i) \in [0, B]$ ($B = p^{1/m}$)—specifically, encoding curve membership $\chi(x_i^3 + Ax_i + B_{\mathrm{crv}}) = +1$ and integer squareness $e_1^2 - 4e_2 = \square$—in $o(B)$ (or $o(B^{m-2})$) time?
+4. **Orthogonal prime-field architectures.** Test whether a separable endomorphism or Serre–Tate $p$-adic lift can replace the purely inseparable degree-$s \ge p$ Frobenius graph in Zhang's `frobenius-graphs` $(p+m)^{O(1)}$ algorithm over $\mathbb{F}_p$, and whether Kummer/Edwards **arithmetic** tensor networks improve upon Akshima et al.'s generic Boolean tensor-network contraction.
+5. **Near-term deployed targets outside prime-order ECC.** Evaluate concrete crossovers for hybrid STNFS + theta-sum attacks on pairing-friendly curves (BN254, BLS12-381), Zhang's deterministic polynomial-time binary-field DLP (`P2`) on NIST B-283/K-283, and smooth-order attacks on unknown-order class groups (where group orders cannot be chosen prime).
+
+---
+
+## Appendix A. Reproducibility and Lean 4 `Sqrt12` Verification Manifest
+
+### A.1 The 12 Missing `ECIdentity` Modules Closing `Sqrt12.Theorem12`
+
+Copying the 10 files from `math/lean/ec-dlog/formal/ECIdentity/` and the 2 files from `math/lean/ec-dlog/research/` into `ec-dlog-lean/formal/ECIdentity/` closes the 547-module import graph of `Sqrt12.Theorem12` (SHA-256 manifest):
+
+```text
+c6f0ff9762fb81ed3732f2789dbd1bcfba00de6dbf35fa020cefcbd79ae092b6  formal/ECIdentity/Balanced.lean
+c10c25213299c8ead55e5b5946a7e1fba994aab650c011e0b2c85d295b508474  formal/ECIdentity/Cone.lean
+6d60d006cf1b5fa0a6f3bb0248c01e9510d3652a49733cb90d264c0a25fe3c7f  formal/ECIdentity/Doubling.lean
+c215b88bf94be6c97d15f600ee4b941e38c90c4b66982407c2ac2ccfdc2d2129  formal/ECIdentity/Gram.lean
+452b64d1e89e7e1c08d9cfe5bc3b6540f3bc817fb1be2d955c99eb4a3e41f01d  formal/ECIdentity/LatticeBudget.lean
+e71c0af3de82fe4e634f592b34010f2dfa20eff7a9c4af987de52dca5b1aeb45  formal/ECIdentity/Poisson.lean
+6e83206c707e19155bb90da1219fed7d51442d3fc6a4026e9a721c28de396380  formal/ECIdentity/Residue.lean
+834e63e18a2062deecacb953491e384cac91c01740db044d4a18852beb6bd35a  formal/ECIdentity/Sector.lean
+c19484232564042db8c94bfdb1da88ef8e2a54b4056f56d79b1ee4785c1f33c2  formal/ECIdentity/Shell.lean
+ceb0ec72f85dff29f2223eae6dd1ea7d5e44a97f411bf89a7968e3fac11fac53  formal/ECIdentity/Window.lean
+2fa7745a34492394b58362fe143125f1090131ae416cd31c4089fdecab6fdd93  research/HalfGrid.lean
+c32f8a3d96963d15757829f60241e46eddf9aa72918d1a01fb0dd41fab70bb19  research/ShortWindow.lean
+```
+
+Toolchain: `leanprover/lean4:v4.30.0-rc2` (commit `3dc1a088b6d2d8eafe25a7cd7ec7b58d731bd7cc`), Mathlib `5450b53e5ddc75d46418fabb605edbf36bd0beb6`, `ECSolve.Specification` SHA-256 `6731d0928a5ed700c5df440bfaff1f1f008a01215cc57805467d3dd3a90c0a59`. Logs: `explorations/C1-lean-build/logs/{10-audit-standalone,12-clean-build,13-leanchecker-clean}.log`.
+
+### A.2 Standalone Lean 4 Companion Proofs (`lean/ECDLPBarriers.lean`)
+
+The accompanying release bundle (`release/ecdlp-l-half-barriers-2026/lean/ECDLPBarriers.lean`) additionally provides standalone Lean 4 (`v4.30.0-rc2`, Mathlib `5450b53e`) formalizations of 13 theorems from this paper—Theorem 2.1 (`am_gm_floor`, `additive_splitting_floor`, `equal_split_degradation`), Theorem 2.2 (`isotropic_pencil_requires_even_k`, `even_isotropic_pencil_exists`), Proposition 3.1 (`kiltz_259_Hd`, `kiltz_259_k_ge_8`, `kiltz_259_rank`, `kiltz_259_work_gt_2_1046`, `kiltz_259_work_conservative_gt_2_869`, `kiltz_259_freq_parity_gt_2_508`), and Corollary 4.4(2) (`kronecker_digit_pullback`, `kronecker_misses_b00_b01`). Compiled with `-DwarningAsError=true` (0 warnings, 0 `sorry`), replayed from scratch via `leanchecker --verbose --fresh ECDLPBarriers` (exit 0), using only standard axioms `[propext, Classical.choice, Quot.sound]` (`lean/verification.log`).
+
+### A.3 Computational Scripts Reproducing All Tables and Theorems
+
+All scripts are self-contained Python 3 under `Astra_Developments/explorations/`:
+
+- `A4-l13-feasibility/costs.py`, `rigidity_test.py` (Theorem 2.1 checks & shell span)
+- `B1-lemma-a1/probe.py` ($H_{\min}(d, B)$ tables, $H_{\min}(1, 52901) = 53329$)
+- `E1-nonradial-weights/probe_q.py` (non-radial PD quadratic forms & covering radii)
+- `F1-fourier-support/probe.py` (exact modular DFT support, envelopes, Kiltz full-rank budget)
+- `F5-higher-complete-sums/f5_experiments.py`, `f5_shortvec.py` (Theorem 2.2 & unimodular lattice census for $2k \le 16$)
+- `B2-explicit-dstar/bound_table.py`, `F7-dstar-reduction/verify.py` (Proposition 3.1 lower bound & 13-term residual table)
+- `F2-box-gauss-algorithm/probe.py`, `probe2.py` ($|\det B|$ medians, one-shot shells, rank-doubling test)
+- `F3-box-gauss-lower/check.py` (Theorems 4.1–4.3 & Kronecker digit-compression count)
+- `F6-kiltz-audit/audit.py`, `tau_conditioning.py` (19/19 Kiltz §16–§21 checks & $\tau = i$ vs. $0.2i$)
+- `G1-four-sevenths/`, `G2-nested-blocks/`, `H1-auxiliary-orders/`, `H2-avg-to-worst/`, `H3-thresholds/`, `H4-g10-error/`, `H5-standard-curves/` (supplement audits)
+
+---
+
+## Appendix B. References
+
+1. K. Zhang, *Elliptic Curve Discrete Logarithms in $L[1/2]$ Time*, `hexagon:2612.02490v1`, Dec 16, 2026.
+2. K. Zhang, *A machine-checked subexponential algorithm for elliptic curve discrete logarithms*, Dec 16, 2026 (Lean 4).
+3. E. Kiltz, *Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time*, `hexagon:2612.03048v1`, Dec 16, 2026.
+4. K. Zhang, *Deterministic discrete logarithms in finite fields via lattice Gaussian sums* (Dec 13, 2026) and *A deterministic polynomial-time algorithm for discrete logarithms in binary fields* (Dec 14, 2026).
+5. Akshima, R. Bacho, Y.-H. Huang, E. Kiltz, A. Nishaburi, S. Nooripoor, N. Tittelbach, E. Wiedijk, *A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm*, IACR ePrint 2026/3187.
+6. Liu, Zhang, Ren, *A Deterministic Subexponential-Time Algorithm for the Discrete Logarithm Problem*, IACR ePrint 2026/3020; A. Saroha, IACR ePrint 2026/3145.
+7. K. Bu and D. E. Koh, *Classical simulation of quantum circuits by half Gauss sums*, Comm. Math. Phys. 390 (2022), 471–500, `arXiv:1812.00224`.
+8. A. Montanaro, *Quantum circuits cannot sample from the output distributions of all classical circuits*, `arXiv:1607.08473`.
+9. J. Pollard, *Monte Carlo methods for index computation (mod $p$)*, Math. Comp. 32 (1978), 918–924.
+10. V. Shoup, *Lower bounds for discrete logarithms and related problems*, EUROCRYPT 1997.
+11. S. Pohlig and M. Hellman, *An improved algorithm for computing logarithms over $\mathrm{GF}(p)$ and its cryptographic significance*, IEEE Trans. Inform. Theory 24 (1978), 106–110.
+12. H. W. Lenstra Jr., *Factoring integers with elliptic curves*, Ann. of Math. 126 (1987), 649–673.
+13. K. Ford, *Vinogradov's integral and bounds for the Riemann zeta function*, Proc. London Math. Soc. 85 (2002), 565–633, `arXiv:1910.08209`.
+14. G. Harman, *Integers without large prime factors in short intervals and arithmetic progressions*, Acta Arith. 91 (1999), 279–289.
+15. E. R. Canfield, P. Erdős, C. Pomerance, *On a problem of Oppenheim concerning "factorisatio numerorum"*, J. Number Theory 17 (1983), 1–28.
+16. C. Diem, *On the discrete logarithm problem in elliptic curves*, Compositio Math. 147 (2011) and *II*, Algebra & Number Theory 7 (2013).
+17. S. Aaronson, *Kaiyi Zhang's (and GPT's) advance on elliptic curve discrete log*, Shtetl-Optimized, Dec 16, 2026.
