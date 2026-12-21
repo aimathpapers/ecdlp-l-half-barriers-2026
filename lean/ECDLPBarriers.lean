@@ -25,14 +25,20 @@ results from the paper:
    isotropic `k`-planes with `V_{X_0} ∩ V_0 = {0}` exists **if and only if `k` is even**
    (proving Kiltz's `E^4` construction is minimal and `E^6, E^{10}` are impossible).
 3. **Proposition 3.1 (`kiltz_259_Hd`, `kiltz_259_k_ge_8`, `kiltz_259_rank`,
-   `kiltz_259_work_gt_2_1046`, `kiltz_259_work_conservative_gt_2_869`,
-   `kiltz_259_freq_parity_gt_2_508`):**
+   `kiltz_259_work_no_W8_gt_2_729`, `kiltz_259_work_conservative_gt_2_869`,
+   `kiltz_259_work_literal_gt_2_1033`, `kiltz_259_freq_parity_gt_2_508`):**
    Exact integer arithmetic establishing Kiltz's precision lock `k ≥ 8`,
-   lattice rank `r = 429`, and structural lower bounds at `n = 259`.
+   lattice rank `r = 429`, and structural lower bounds for Kiltz's written
+   algorithm (using Theorem G.1's `2^r` parity classes) at `n = 259`.
 4. **Corollary 4.4(2) (`kronecker_digit_pullback`, `kronecker_misses_b00_b01`):**
    The exact Kronecker-product pullback of base-`2^k` digit quadratics and an
    unconditional proof over every nontrivial commutative ring `R` that the
    single monomial `b_{0,0} b_{0,1}` cannot be represented in base-`4` digit form.
+
+*Scope note:* `am_gm_floor` and `additive_splitting_floor` formalize the abstract
+inequalities; `isotropic_pencil_requires_even_k` formalizes the normalized pencil
+`P(X) = [I_k + X C | X D]` (the `O^+(2k, ℓ)` transitivity reduction is prose).
+Theorems 4.1–4.3 (BoxGauss) are not formalized here.
 -/
 
 open scoped BigOperators
@@ -443,32 +449,57 @@ theorem kiltz_259_k_ge_8 :
 /-- Exact unrestricted Gaussian lattice rank `r = s + m + 2 m k = 429` at `s = 55, m = 22, k = 8`. -/
 theorem kiltz_259_rank : 55 + 22 + 2 * 22 * 8 = 429 := by norm_num
 
-/-- Strict lower bound on Kiltz's proof-described enumerated work at `n = 259`:
-`2^m · 3^{mk} · (W_8 + 1)^m · 2^r > 2^{1046}` (with `W_8 = 21527`, `m = 22, k = 8, r = 429`). -/
-theorem kiltz_259_work_gt_2_1046 :
-    2 ^ 22 * 3 ^ (22 * 8) * (21527 + 1) ^ 22 * 2 ^ 429 > 2 ^ 1046 := by
-  have hbase : 2 ^ 22 * 3 ^ (22 * 8) * (21527 + 1) ^ 22 = (282490416 ^ 2) ^ 11 := by
+/-- Without any assumption on the final radius `W_8`, the `2^m · 3^{mk}` endpoint and
+difference expansions times Theorem G.1's `2^r` parity classes already exceed `2^{729}`
+operations at `m = 22, k = 8, r = 429`. -/
+theorem kiltz_259_work_no_W8_gt_2_729 :
+    2 ^ 22 * 3 ^ (22 * 8) * 2 ^ 429 > 2 ^ 729 := by
+  have h1 : 100 * 3 ^ 16 > 2 ^ 32 := by norm_num
+  have hpow : (100 * 3 ^ 16) ^ 11 > (2 ^ 32) ^ 11 :=
+    Nat.pow_lt_pow_left h1 (by norm_num)
+  have h2 : 2 ^ 74 > 100 ^ 11 := by norm_num
+  have h3 : 100 ^ 11 * 3 ^ (22 * 8) > 100 ^ 11 * 2 ^ 278 := by
+    have hexp : (3 ^ 16) ^ 11 = 3 ^ (22 * 8) := by rw [← pow_mul]
+    calc 100 ^ 11 * 3 ^ (22 * 8)
+        = 100 ^ 11 * (3 ^ 16) ^ 11 := by rw [hexp]
+      _ = (100 * 3 ^ 16) ^ 11 := (mul_pow _ _ _).symm
+      _ > (2 ^ 32) ^ 11 := hpow
+      _ = 2 ^ 74 * 2 ^ 278 := by rw [← pow_mul, ← pow_add]
+      _ > 100 ^ 11 * 2 ^ 278 := Nat.mul_lt_mul_of_pos_right h2 (by positivity)
+  have h3_176 : 3 ^ (22 * 8) > 2 ^ 278 := lt_of_mul_lt_mul_left h3 (Nat.zero_le _)
+  calc 2 ^ 22 * 3 ^ (22 * 8) * 2 ^ 429
+      = 3 ^ (22 * 8) * (2 ^ 22 * 2 ^ 429) := by rw [mul_comm (2 ^ 22) (3 ^ (22 * 8)), mul_assoc]
+    _ > 2 ^ 278 * (2 ^ 22 * 2 ^ 429) := Nat.mul_lt_mul_of_pos_right h3_176 (by positivity)
+    _ = 2 ^ 729 := by rw [← pow_add, ← pow_add]
+
+/-- With Kiltz's literal monotone recurrence `W_{j+1} = ⌈40 W_j^{3/5}⌉` starting from the
+precision-floor lower bound `W_0 ≥ 1024 · 57840^2`, exact iteration gives `W_8 ≥ 14075`,
+and `2^m · 3^{mk} · (14075 + 1)^m · 2^r > 2^{1033}` at `m = 22, k = 8, r = 429`. -/
+theorem kiltz_259_work_literal_gt_2_1033 :
+    2 ^ 22 * 3 ^ (22 * 8) * (14075 + 1) ^ 22 * 2 ^ 429 > 2 ^ 1033 := by
+  have hbase : 2 ^ 22 * 3 ^ (22 * 8) * (14075 + 1) ^ 22 = (184705272 ^ 2) ^ 11 := by
     have h1 : 3 ^ (22 * 8) = (3 ^ 8) ^ 22 := by rw [← pow_mul, mul_comm]
     rw [h1, ← mul_pow, ← mul_pow, ← pow_mul]
     norm_num
-  have hstep : 10 * 282490416 ^ 2 > 11 * 2 ^ 56 := by norm_num
-  have hpow : (10 * 282490416 ^ 2) ^ 11 > (11 * 2 ^ 56) ^ 11 :=
+  have hstep : 100 * 184705272 ^ 2 > 189 * 2 ^ 54 := by norm_num
+  have hpow : (100 * 184705272 ^ 2) ^ 11 > (189 * 2 ^ 54) ^ 11 :=
     Nat.pow_lt_pow_left hstep (by norm_num)
-  have h11 : 11 ^ 11 > 2 * 10 ^ 11 := by norm_num
-  have hmul : 10 ^ 11 * (282490416 ^ 2) ^ 11 > 10 ^ 11 * 2 ^ 617 := by
-    calc 10 ^ 11 * (282490416 ^ 2) ^ 11
-        = (10 * 282490416 ^ 2) ^ 11 := (mul_pow _ _ _).symm
-      _ > (11 * 2 ^ 56) ^ 11 := hpow
-      _ = 11 ^ 11 * (2 ^ 56) ^ 11 := mul_pow _ _ _
-      _ = 11 ^ 11 * 2 ^ 616 := by rw [← pow_mul]
-      _ > (2 * 10 ^ 11) * 2 ^ 616 := Nat.mul_lt_mul_of_pos_right h11 (by positivity)
-      _ = 10 ^ 11 * 2 ^ 617 := by rw [pow_succ' 2 616, mul_comm 2 (10 ^ 11), mul_assoc]
-  have h : 2 ^ 22 * 3 ^ (22 * 8) * (21527 + 1) ^ 22 > 2 ^ 617 := by
+  have h11 : 189 ^ 11 > 2 ^ 10 * 100 ^ 11 := by norm_num
+  have hmul : 100 ^ 11 * (184705272 ^ 2) ^ 11 > 100 ^ 11 * 2 ^ 604 := by
+    calc 100 ^ 11 * (184705272 ^ 2) ^ 11
+        = (100 * 184705272 ^ 2) ^ 11 := (mul_pow _ _ _).symm
+      _ > (189 * 2 ^ 54) ^ 11 := hpow
+      _ = 189 ^ 11 * (2 ^ 54) ^ 11 := mul_pow _ _ _
+      _ = 189 ^ 11 * 2 ^ 594 := by rw [← pow_mul]
+      _ > (2 ^ 10 * 100 ^ 11) * 2 ^ 594 := Nat.mul_lt_mul_of_pos_right h11 (by positivity)
+      _ = 100 ^ 11 * (2 ^ 10 * 2 ^ 594) := by rw [mul_comm (2 ^ 10) (100 ^ 11), mul_assoc]
+      _ = 100 ^ 11 * 2 ^ 604 := by rw [← pow_add]
+  have h : 2 ^ 22 * 3 ^ (22 * 8) * (14075 + 1) ^ 22 > 2 ^ 604 := by
     rw [hbase]
     exact lt_of_mul_lt_mul_left hmul (Nat.zero_le _)
-  calc 2 ^ 22 * 3 ^ (22 * 8) * (21527 + 1) ^ 22 * 2 ^ 429
-      > 2 ^ 617 * 2 ^ 429 := Nat.mul_lt_mul_of_pos_right h (by positivity)
-    _ = 2 ^ 1046 := by rw [← pow_add]
+  calc 2 ^ 22 * 3 ^ (22 * 8) * (14075 + 1) ^ 22 * 2 ^ 429
+      > 2 ^ 604 * 2 ^ 429 := Nat.mul_lt_mul_of_pos_right h (by positivity)
+    _ = 2 ^ 1033 := by rw [← pow_add]
 
 /-- Even using the exact stalled recurrence radius `W_8 = 81` (after sharpening Kiltz's constant 41),
 the described enumeration still exceeds `2^{869}` operations (`> 2^{741} ×` Pollard rho). -/
@@ -580,8 +611,9 @@ theorem kronecker_misses_b00_b01 {R : Type*} [CommRing R] [Nontrivial R] {d : �
 #print axioms kiltz_259_Hd
 #print axioms kiltz_259_k_ge_8
 #print axioms kiltz_259_rank
-#print axioms kiltz_259_work_gt_2_1046
+#print axioms kiltz_259_work_no_W8_gt_2_729
 #print axioms kiltz_259_work_conservative_gt_2_869
+#print axioms kiltz_259_work_literal_gt_2_1033
 #print axioms kiltz_259_freq_parity_gt_2_508
 #print axioms kronecker_digit_pullback
 #print axioms kronecker_misses_b00_b01
