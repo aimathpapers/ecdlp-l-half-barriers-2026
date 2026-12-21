@@ -4,9 +4,11 @@
 
 Companion paper, Lean 4 formalization, `Sqrt12` kernel-replay reproduction kit, and Python verification scripts for:
 
-> **Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ Elliptic-Curve Discrete Logarithm Algorithms** (December 20, 2026)  
+> **Barriers, Concrete Costs, and Formal Verification in the December 2026 $L[1/2]$ Elliptic-Curve Discrete Logarithm Algorithms** (December 21, 2026, v2.0; v1.0 December 20, 2026)  
 > **Author:** John Savva (`aimathpapers@gmail.com`)  
 > **DOI:** [10.5281/zenodo.25470259](https://doi.org/10.5281/zenodo.25470259) (latest version)
+
+**v2.0 (December 21, 2026).** Adds §8 (post-publication audit, waves 8–9): full-proof audit of Kiltz `2612.03048v1` (§4–§23, no surviving gap), the true triple-sum $|\mathcal B| = 7.1387\times10^{64}$ and the §15 runtime status, closure of every natural worst-case speedup route, the discharge of (Z) by the OpenAI quasi-Riemann-Hypothesis preprints, the `transfer.md`/`joint-windows.md` audit status, and five new Lean 4 theorems (`lean/ECDLPBarriers.lean`, now 18).
 
 ## Repository Structure
 
@@ -18,7 +20,7 @@ Companion paper, Lean 4 formalization, `Sqrt12` kernel-replay reproduction kit, 
 │   ├── ecdlp-l-half-barriers-and-verification-2026-12-20.tex
 │   └── ecdlp-l-half-barriers-and-verification-2026-12-20.md
 ├── lean/
-│   ├── ECDLPBarriers.lean       # Lean 4 formalization of our paper's main theorems (0 sorry, standard 3 axioms)
+│   ├── ECDLPBarriers.lean       # Lean 4 formalization of our paper's main theorems (18 theorems; 0 sorry, standard 3 axioms)
 │   ├── lakefile.toml            # Standalone Lake package (Mathlib rev 5450b53e)
 │   ├── lean-toolchain           # leanprover/lean4:v4.30.0-rc2
 │   ├── check_local.sh           # Fast local check against prebuilt Mathlib
@@ -53,6 +55,7 @@ Companion paper, Lean 4 formalization, `Sqrt12` kernel-replay reproduction kit, 
 3. **Parameterized complexity of $\mathrm{BoxGauss}(d, L, N, M)$ (§4, Theorems 4.1–4.3):** $\mathrm{FP}^{\#\mathrm{P}}$-complete; exact $2^{\Theta(d)}$ complexity at $L = 2$ under `#ETH`; compression barrier $d'\log_2(1 + \log_2(2L') + \log_2(n'+2)) = \Omega(d)$; Kronecker digit-compression obstruction proved over every nontrivial commutative ring (`lean/ECDLPBarriers.lean`, `kronecker_misses_b00_b01`).
 4. **Independent Lean 4 kernel check of Zhang's `Sqrt12` tree (§5.1):** `sqrt12-verification/reproduce_sqrt12.sh` repairs Zhang's broken `build_sqrt12.sh` with the 12 missing `ECIdentity` modules and replays `leanchecker --verbose --fresh Sqrt12.Theorem12` with standard axioms `[propext, Classical.choice, Quot.sound]`.
 5. **Audit of Zhang's Chinese smooth-order supplement (§6):** Places $L_q[16/49, O(1)]$ accurately in the Pohlig–Hellman (1978) + Lenstra ECM (1987) + Harman (1999) pipeline (density zero; engine threshold $L \ge 10^{17.35}$, two-layer `nested-blocks` §2 threshold $L \ge 10^{29.86}$ as written / $10^{27.24}$ sharpened; standard prime-order curves fail every non-vacuous check).
+6. **v2.0 additions (§8):** Kiltz's proof audited end to end (§4–§23, no surviving gap; the §19 "level mismatch" was a PDF-extraction artifact); the triple-sum tensor gives $|\mathcal B| = 7.1387\times10^{64}$ (formalized: `triple_sum_B_49`); every natural worst-case speedup route closed (zero-test precision $\Omega(\ell)$, cubic fused phase, maximal Schmidt rank, $|\det(2B)|$ blow-up, $m=3$ Semaev, separable endomorphisms, trace identity, deployed targets); (Z) proved by the OpenAI quasi-RH preprints; `transfer.md` §1–§8 passes 8/8 and `joint-windows.md` passes audit. New Lean 4 theorems: `kiltz_plane_direction_weight`, `fused_phase_third_difference`, `triple_sum_B_49` / `triple_sum_B_49_gt`, `ccz_gadget_identity`.
 
 ## Quick Start
 

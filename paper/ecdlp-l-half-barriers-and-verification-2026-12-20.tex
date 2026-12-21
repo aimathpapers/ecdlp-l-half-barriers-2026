@@ -106,23 +106,35 @@ Logarithm
 Algorithms}{Barriers, Concrete Costs, and Formal Verification in the December 2026 L{[}1/2{]} Elliptic-Curve Discrete Logarithm Algorithms}}\label{barriers-concrete-costs-and-formal-verification-in-the-december-2026-l12-elliptic-curve-discrete-logarithm-algorithms}
 
 \textbf{Author:} John Savva (\texttt{aimathpapers@gmail.com})\\
-\textbf{Date:} December 20, 2026\\
+\textbf{Date:} December 21, 2026 (v2.0; v1.0 December 20, 2026)\\
 \textbf{Code, Lean 4 proofs \& logs:}
 \texttt{https://github.com/aimathpapers/ecdlp-l-half-barriers-2026} ·
 \textbf{DOI:} \texttt{10.5281/zenodo.25470259}
+
+\emph{v2.0 (December 21, 2026).} Adds the post-publication audit (§8): a
+full-proof audit of Kiltz \texttt{2612.03048v1} (§4--§23), the true
+triple-sum \(|\mathcal B|\) and the §15 runtime status, closure of every
+natural worst-case speedup route (zero-test precision, frequency-loop
+fusion, tensor networks, multivariate Poisson/Hiary, \(m=3\) Semaev,
+separable endomorphisms, the trace identity, deployed targets), the
+discharge of the zero-free hypothesis (Z) by the OpenAI
+quasi-Riemann-Hypothesis preprints, the transfer audit status, and five
+new Lean 4 theorems (\texttt{lean/ECDLPBarriers.lean}, now 18).
 
 \emph{AI-assistance and verification disclosure.} Frontier AI coding and
 mathematical-reasoning agents assisted with systematic literature
 auditing, parameter bookkeeping, script generation, Lean 4 proof
 authoring, and manuscript drafting under human direction. Numerical
 tables and counterexamples are backed by standalone Python scripts
-(\texttt{scripts/}); selected algebraic and arithmetic inequalities (13
+(\texttt{scripts/}); selected algebraic and arithmetic inequalities (18
 theorems: the abstract AM--GM floors, the normalized \(E^{2k}\)
 isotropic-pencil parity lemma, the Kronecker digit-pullback obstruction,
-and the \(n = 259\) integer-count inequalities) are formalized in
-\texttt{lean/ECDLPBarriers.lean}; and Zhang's \texttt{Sqrt12.Theorem12}
-was independently built and replayed with
-\texttt{leanchecker\ -\/-verbose\ -\/-fresh}
+the \(n = 259\) integer-count inequalities, and the v2.0 additions ---
+the Call-2 weight lemma, the cubic third difference, the exact
+triple-sum \(|\mathcal B|\) count, and the one-quaternary-coordinate CCZ
+gadget identity) are formalized in \texttt{lean/ECDLPBarriers.lean}; and
+Zhang's \texttt{Sqrt12.Theorem12} was independently built and replayed
+with \texttt{leanchecker\ -\/-verbose\ -\/-fresh}
 (\texttt{sqrt12-verification/}), using only standard axioms
 \texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}. Theorems
 4.1--4.3 (BoxGauss) are prose arguments and are not formalized in Lean.
@@ -251,6 +263,27 @@ five main results:
   deterministic, polynomial-space derandomization of the classical
   Pohlig--Hellman (1978) + Lenstra ECM (1987) pipeline.
 \end{enumerate}
+
+\textbf{v2.0 additions (December 21, 2026).} A further audit of Kiltz's
+proof finds no surviving mathematical gap in §4--§23 (the reported
+``level mismatch'' in §19 was a PDF-extraction artifact; both calls to
+Theorem 3.2 are at the principal polarization \(L_E^{\boxtimes 4}\),
+\(N=4\)), while the true triple-sum tensor gives
+\(|\mathcal B| = 7.1387\times10^{64}\) and an interpolation system with
+\(\log_2(\#\text{unknowns}) \approx 10^{67}\)--\(10^{170}\) bits (§8.2).
+Every natural worst-case speedup route inside the Zhang--Kiltz framework
+is now closed (§8.3): exact zero-testing needs \(\Omega(\ell)\) bits,
+the fused frequency--lattice phase is cubic, tensor-network contraction
+has maximal Schmidt rank, multivariate Poisson/Hiary suffers the
+\(|\det(2B)|\) blow-up, the \(m=3\) Semaev bridge fails, separable
+endomorphisms cannot bypass \(s \ge p\), and the trace identity gives
+only the trivial \(d=n\) reduction; pairing curves, binary curves and
+class groups see no impact. On the supplement: the fixed-width zero-free
+band (Z) is now a theorem (the OpenAI quasi-Riemann-Hypothesis
+preprints, \(\Re s > 7/8\), Lean-verified), discharging the last
+external hypothesis of the subfamily layer; \texttt{transfer.md} §1--§8
+passes 8/8 after a bug fix in the audit script, and
+\texttt{joint-windows.md} passes audit (§8.4).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1296,7 +1329,10 @@ either a worst-case asymptotic breakthrough (\(c < 2\) or
   and whether \textbf{randomized / low-precision zero-testing} for Prop.
   17.1 (exploiting the \(\tau = 0.2i\) separation of §5.2) can collapse
   the \(M \approx 5.9\times 10^5\)-bit precision floor and the \(k = 8\)
-  short-box tower.
+  short-box tower. \emph{(v2.0: the zero-testing and structured-\(Q\)
+  sub-questions are closed --- \(M_{\min} = \Omega(\ell)\) and the
+  \(|\det(2B)|\) blow-up stands (BG-S1/BG-S2, §8.3); the
+  \(2^{O(d)}\)-versus-\#ETH question at \(L \gg \log n\) remains open.)}
 \item
   \textbf{Complete audit and de-nodalization of Kiltz
   \texttt{2612.03048v1}.} Verify §4--§15, §18 non-trivial frame
@@ -1305,7 +1341,8 @@ either a worst-case asymptotic breakthrough (\(c < 2\) or
   \(V_X\), complete sum \(S_V(Z)\), hyperplane recovery) can be
   evaluated directly over \(\mathbb{F}_q\) or \(\mathbb{Z}_p\) without
   nodal degeneration, \(\mathbb{P}^{255}\) embeddings, or
-  \(2^{564}\)-bit CRT primes.
+  \(2^{564}\)-bit CRT primes. \emph{(v2.0: the audit is complete --- no
+  surviving gap, §8.1; the de-nodalization question remains open.)}
 \item
   \textbf{Escaping the covering barrier via analytic box-sum relation
   harvesting for Semaev index calculus.} For fixed small
@@ -1320,7 +1357,9 @@ either a worst-case asymptotic breakthrough (\(c < 2\) or
   \(x(P_i) \in [0, B]\) (\(B = p^{1/m}\))---specifically, encoding curve
   membership \(\chi(x_i^3 + Ax_i + B_{\mathrm{crv}}) = +1\) and integer
   squareness \(e_1^2 - 4e_2 = \square\)---in \(o(B)\) (or
-  \(o(B^{m-2})\)) time?
+  \(o(B^{m-2})\)) time? \emph{(v2.0: closed --- the \(m=3\) bridge
+  fails: rank-1 quadratic, squareness, \(\Theta(B^2)\) zero-detection
+  (IX-1, §8.3).)}
 \item
   \textbf{Orthogonal prime-field architectures.} Test whether a
   separable endomorphism or Serre--Tate \(p\)-adic lift can replace the
@@ -1328,7 +1367,9 @@ either a worst-case asymptotic breakthrough (\(c < 2\) or
   \texttt{frobenius-graphs} \((p+m)^{O(1)}\) algorithm over
   \(\mathbb{F}_p\), and whether Kummer/Edwards \textbf{arithmetic}
   tensor networks improve upon Akshima et al.'s generic Boolean
-  tensor-network contraction.
+  tensor-network contraction. \emph{(v2.0: closed --- separable
+  endomorphisms cannot bypass \(s \ge p\) (CP-2(a)) and the Schmidt rank
+  is maximal (BG-TN), §8.3.)}
 \item
   \textbf{Near-term deployed targets outside prime-order ECC.} Evaluate
   concrete crossovers for hybrid STNFS + theta-sum attacks on
@@ -1338,8 +1379,191 @@ either a worst-case asymptotic breakthrough (\(c < 2\) or
   concerns multiplicative-group DLP in \(\mathbb{F}_{2^n}^\times\) with
   a large polynomial exponent \(n^{9.66+o(1)}\)---it does not target
   ordinary binary curves such as NIST B-283/K-283 and is not a near-term
-  deployed benchmark.)}
+  deployed benchmark.)} \emph{(v2.0: closed --- no impact on pairing
+  curves, binary curves or class groups (NT-1, NT-2, NT-3, §8.3).)}
 \end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{8. Post-Publication Audit (v2.0, December 21,
+2026)}\label{post-publication-audit-v2.0-december-21-2026}
+
+After the December 20 release, two further audit waves (waves 8--9 of
+the ledger; 66 subagent runs across the nine-wave campaign) re-examined
+Kiltz's proof, re-ran the cost accounting with the true triple-sum
+tensor, tested and closed the remaining worst-case speedup routes, and
+re-audited Zhang's smooth-order supplement after the OpenAI
+quasi-Riemann-Hypothesis preprints. This section records the outcome.
+All claims are backed by the ledger
+(\texttt{explorations/WAVE8-SYNTHESIS.md}, \texttt{WAVE9-SYNTHESIS.md},
+\texttt{FINDINGS.md}) and by scripts in the same directories.
+
+\subsubsection{8.1 Kiltz's proof (§4--§23): no surviving mathematical
+gap}\label{kiltzs-proof-423-no-surviving-mathematical-gap}
+
+An independent audit of Kiltz's \texttt{2612.03048v1} --- §4--§15 (nodal
+degeneration, HNF spine), §18 non-trivial frames, mod-\(p\) reduction
+(Prop. 17.1), §23 descent/recovery --- found the algebra passing 69/69
+checks and no surviving mathematical gap, modulo standard cited
+AG/Siegel/Nullstellensatz theorems. Two reported ``gaps'' were resolved:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The ``level mismatch'' (G1) was a false positive.} Kiltz does
+  not apply Theorem 3.2 to \(N = ([\ell]^*L_E)^{\boxtimes 4}\): §19
+  pulls back along \([\ell]\) to the principal polarization
+  \(L_E^{\boxtimes 4}\) (\(N = 4\), \(b = 256\), \(\delta = 6144\)).
+  Both calls to Theorem 3.2 have principal polarization and level 4.
+  (The claim arose from a PDF text-extraction artifact: the calligraphic
+  bundle \(\mathcal L = L^N\) was read as \(L\).)
+\item
+  \textbf{The §9 monomial count (G2) is not an asymptotic gap but a
+  large undercount of \(D_*\)} --- see §8.2.
+\end{itemize}
+
+Given Kiltz's disclosure that most of the manuscript was drafted by an
+AI and unchecked by a human, this audit is offered as the first complete
+reading of the proof.
+
+\subsubsection{8.2 Where the cost actually is: the triple-sum tensor and
+§15 at
+runtime}\label{where-the-cost-actually-is-the-triple-sum-tensor-and-15-at-runtime}
+
+\texttt{B2} (§3) instantiated Kiltz's unspecified \(O(\cdot)\) terms at
+\(D_* \approx 2^{16{,}991}\) bits. That estimate is an undercount: the
+§5.2--§5.3 triple-sum tensor contributes
+\(|\mathcal B| \ge 7.14 \times 10^{64}\) entries (per-factor basis;
+\(4.41\times10^{208}\) in the literal basis), so the literal
+interpolation system in \(\mathbb Z[\mathcal B, \omega, \xi]\) has
+\(\log_2(\#\text{unknowns}) \approx 10^{67}\)--\(10^{170}\) bits ---
+still \(2^{O(\sqrt n)}\) asymptotically, since \(|\mathcal B| = O(1)\)
+--- and §15's \(p = 67{,}339\) grid is executed at runtime, not merely a
+proof artifact (\(38{,}445{,}182\) bits, \(99.9558\%\) of
+core\(+\)grid). At \(a^* = 49\) the rank-4 tensor has
+\(R_{\text{triple}} = 4^{12}\cdot 132500^4 = 5.1711\times10^{27}\)
+coefficients and
+\(|\mathcal B| = R_{\text{triple}}\,b^4 (a^4b)^3 = 7.1387\times10^{64}\)
+(formalized: \texttt{triple\_sum\_B\_49}).
+
+Kiltz's §4--§15 spine cannot be bypassed globally: the first call to
+Theorem 3.2 on \((E^4, L_E^{\boxtimes 4})\) can be reduced to four
+factorwise 1-D Tate expansions inside the digit-chain Lemma 2.1 sum
+(which keep \(K_0 \le D_* = 2^{O(\sqrt n)}\) and bypass the \(b=256\)
+embedding, the \(\delta = 6144\) projection, the \(a^* = 49\) tensor and
+the §15 grid, with \(|\mathcal B|\) dropping from \(2^{215.4}\) to
+\(2^{42.8}\) per factor), but the second call is on the genuinely
+indecomposable 4-fold \(A_1 = E^4/K_U\): for
+\(X \not\equiv 0 \pmod \ell\) the direction \(u(X) = e_1 + X d_2\) has
+weight \(\ge 3\) (formalized: \texttt{kiltz\_plane\_direction\_weight}),
+and the non-orthogonality graph of short vectors in \(\Lambda_U\) is
+connected for \(\ell = 13,17,29\), so \(A_1\) does not split.
+
+\subsubsection{8.3 Every natural worst-case speedup route is now
+closed}\label{every-natural-worst-case-speedup-route-is-now-closed}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Zero-test precision (BG-S2).} At fixed \(\tau\), \(S_V(z/r)\)
+  decays as \(e^{-\pi t \ell}\), so exact evaluation needs
+  \(M_{\min} = \Omega(\ell)\) bits. Paired with KS-2 (0 of 169 abstract
+  lifts are \(\mathbb F_{157}\)-rational), the Prop. 17.1 zero-test
+  cannot be made cheap.
+\item
+  \textbf{Frequency-loop fusion (BG-FUSE).} The fused phase
+  \(\Phi(z,b) = Q(z) + bJ(z)/L'\) has third difference
+  \(\Delta_b\Delta_v^2\Phi = 2/L' \ne 0\) --- it is cubic, and its
+  support is a non-lattice quadric; a linear invariant would fuse
+  cleanly (control), so the failure is specific to the quadratic case
+  (formalized: \texttt{fused\_phase\_third\_difference}).
+\item
+  \textbf{Tensor networks (BG-TN).} The Schmidt rank across the best
+  balanced cut is maximal, \(2^{n(1+o(1))}\); exact contraction costs
+  \(2^{2n(1+o(1))}\), worse than Kiltz's \(2^{2X_n}\).
+\item
+  \textbf{Multivariate Poisson/Hiary (BG-S1).} With the true
+  \(|\det(2B)|\) blow-up restored (median \(0.179\) at \(m=8\) \(\to\)
+  \(63.6\) at \(m=32\) \(\to\) \(1.87\times10^6\) at \(m=48\);
+  asymptotic constant \(12e\)), the Poisson route loses \(|\det(2B)|\)
+  per step.
+\item
+  \textbf{The \(m=3\) Semaev analytic bridge (IX-1).} Killed: the
+  quadratic part is rank-1, the squareness condition is a
+  \(\Theta(B^2)\) zero-detection problem, and the unbiased estimator
+  costs \(\Theta(M) = \Theta(B^2)\).
+\item
+  \textbf{Separable endomorphisms / Serre--Tate (CP-2(a)).} The residue
+  bound needs each \(g_i \circ \sigma\) to be an \(s\)-th power, forcing
+  \(\alpha\) to factor through relative Frobenius:
+  \(\deg \alpha = s\deg\beta\), so \(s > 1\) forces \(s \ge p\). No
+  bypass.
+\item
+  \textbf{The trace identity (BG-L).}
+  \(\mathrm{Tr}_{\mathbb Q(\zeta_N)/\mathbb Q}(S) = N\,\#\{x \in B : Q(x) \equiv 0 \pmod N\} - |B|\)
+  gives only the trivial \(d = n\) reduction from
+  \(\#\mathrm{SubsetSum}\); \(d < n\) is blocked by a digit obstruction
+  and \#ETH.
+\item
+  \textbf{Deployed targets (NT-1, NT-2, NT-3).} Pairing curves (BN254,
+  BLS12-381): no improvement (\(+964\) bits at BN254); binary curves
+  (B-233, B-283, K-283): no impact; class groups: no impact (the
+  class-group analogue needs the group order itself,
+  \(L_{|D|}[1/2,\sqrt2]\)).
+\end{itemize}
+
+\subsubsection{\texorpdfstring{8.4 The supplement: (Z) is a theorem, and
+\texttt{transfer.md}
+passes}{8.4 The supplement: (Z) is a theorem, and transfer.md passes}}\label{the-supplement-z-is-a-theorem-and-transfer.md-passes}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The fixed-width zero-free band (Z) is proved.} Two OpenAI
+  preprints (``The Quasi-Riemann-Hypothesis'', Sep 30 and Oct 5, 2026)
+  prove that \(\zeta\) and all Dirichlet \(L\)-functions are zero-free
+  in \(\Re s > 7/8\) (\(\delta = 1/8\); the second gives \(11/12\)),
+  uniformly in height; the \(7/8\) theorem is Lean-verified
+  (2,924-module closure, 0 \texttt{sorry}/axiom tokens). Since
+  \(1/8 > 1/12\) this discharges both (Z) and (Z12):
+  \texttt{auxiliary-orders} (2), G6's counting layer, and G5's counting
+  statements no longer rest on an external hypothesis. (Density remains
+  \(q^{-o(1)}\); thresholds remain galactic; the density statements do
+  not upgrade.)
+\item
+  \textbf{\texttt{transfer.md} §1--§8 passes.} The §3 bounded-degree
+  check was a bug in the audit script \texttt{cp2\_bounded.py} (the
+  good-reduction Hecke recurrence was applied at the bad prime
+  \(p = 11\); truncation margin), not in \texttt{transfer.md}: after the
+  fix the nullities are \((82,81)\) over \(\mathbb F_{10^9+7}\) and
+  \((129,131),(124,124),(118,117),(116,115)\) mod \(2,3,5,7\) --- the
+  exact 8/8 match to §8. The deleted-point lemma is closed uniformly in
+  genus (margin \(49.63\times\)). What remains is the vacuous-scale §5
+  enumeration (CP-1: \(2^{934}\) candidates at a 5-bit input) and the
+  deep cited theorems.
+\item
+  \textbf{\texttt{joint-windows.md} audited PASS.} The theorem (2) proof
+  holds (steps S1--S5 correct; 12/12 numeric checks), and G6's \(L_0^4\)
+  absorbs (7)'s \(O(\cdot)\) constant (verified numerically in both G6
+  regimes). What remains of the conditional layer is the numerical
+  implied constant of (7) (the contour argument itself is verified; the
+  constant is not on the page).
+\end{itemize}
+
+\subsubsection{8.5 New Lean 4 theorems}\label{new-lean-4-theorems}
+
+\texttt{lean/ECDLPBarriers.lean} now has 18 theorems (from 13), adding
+\texttt{kiltz\_plane\_direction\_weight} (the weight lemma above),
+\texttt{fused\_phase\_third\_difference} (the cubic third difference),
+\texttt{triple\_sum\_B\_49} / \texttt{triple\_sum\_B\_49\_gt} (the exact
+triple-sum count and \(|\mathcal B| > 7\times10^{64}\)), and
+\texttt{ccz\_gadget\_identity} --- the exact one-quaternary-coordinate
+CCZ gadget (BG-E): with \(\omega = e^{\pi i/4}\) and
+\(q(y,x) = y^2 + y(3x_1+4x_2+4x_3) + 7x_1 + 4x_2 + 4x_3 + 6x_1x_2 + 6x_1x_3\),
+\[\sum_{y=0}^{3} \omega^{q(y,x)} = 2\,\omega\,(-1)^{x_1x_2x_3}\quad\text{for all } x \in \{0,1\}^3,\]
+replacing Bu--Koh's 7 Boolean segment variables per CCZ gate by one
+4-valued coordinate (\(d \approx 19n\) instead of \(37n\)). All proofs
+use only the standard axioms.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1537,6 +1761,18 @@ All scripts are self-contained Python 3 under \texttt{scripts/} in
 \item
   S. Aaronson, \emph{Kaiyi Zhang's (and GPT's) advance on elliptic curve
   discrete log}, Shtetl-Optimized, Dec 16, 2026.
+\item
+  OpenAI, \emph{The Quasi-Riemann Hypothesis: A Zero-Free Half-Plane
+  \(\Re s > 7/8\)}, 30 September 2026, 199 pp.~(Lean 4 formalization in
+  \texttt{github.com/openai/math}).
+\item
+  OpenAI, \emph{The Quasi-Riemann Hypothesis}, 5 October 2026, 49 pp.
+\item
+  The v2.0 audit ledger (this work):
+  \texttt{explorations/WAVE8-SYNTHESIS.md},
+  \texttt{explorations/WAVE9-SYNTHESIS.md},
+  \texttt{explorations/FINDINGS.md} --- the wave 8--9 audit behind §8,
+  with scripts in the same directories.
 \end{enumerate}
 
 \end{document}

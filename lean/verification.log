@@ -14,6 +14,11 @@ Lean (version 4.30.0-rc2, arm64-apple-darwin24.6.0, commit 3dc1a088b6d2d8eafe25a
 'ECDLPBarriers.kiltz_259_freq_parity_gt_2_508' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ECDLPBarriers.kronecker_digit_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ECDLPBarriers.kronecker_misses_b00_b01' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.kiltz_plane_direction_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.fused_phase_third_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.triple_sum_B_49' depends on axioms: [propext]
+'ECDLPBarriers.triple_sum_B_49_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLPBarriers.ccz_gadget_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
 BUILD_EXIT=0
 === Kernel Replay (leanchecker --verbose --fresh ECDLPBarriers) ===
 replaying ECDLPBarriers with --fresh

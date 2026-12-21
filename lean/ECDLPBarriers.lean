@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Matrix.Basic
@@ -10,9 +12,9 @@ import Mathlib.Tactic
 
 Companion Lean 4 formalization for:
 *Barriers, Concrete Costs, and Formal Verification in the December 2026 L[1/2]
-Elliptic-Curve Discrete Logarithm Algorithms* (December 20, 2026).
+Elliptic-Curve Discrete Logarithm Algorithms* (December 20, 2026; v2.0 December 21, 2026).
 
-This file provides zero-`sorry`, standard-axiom Lean 4 proofs of four core
+This file provides zero-`sorry`, standard-axiom Lean 4 proofs of five groups of
 results from the paper:
 
 1. **Theorem 2.1 (`am_gm_floor`, `additive_splitting_floor`, `equal_split_degradation`):**
@@ -35,6 +37,14 @@ results from the paper:
    The exact Kronecker-product pullback of base-`2^k` digit quadratics and an
    unconditional proof over every nontrivial commutative ring `R` that the
    single monomial `b_{0,0} b_{0,1}` cannot be represented in base-`4` digit form.
+5. **v2.0 additions (§8 of the paper):** `kiltz_plane_direction_weight` (the
+   Call-2 weight lemma: `u₂ = X/2 ≠ 0` and `u₃ = u₄ = 0` would force `a₀² + b₀² = 0`,
+   contradicting `a₀² + b₀² = −1`), `fused_phase_third_difference`
+   (`Δ_b Δ_v² Φ = 2/L ≠ 0` — the fused frequency–lattice phase is cubic),
+   `triple_sum_B_49` / `triple_sum_B_49_gt` (the exact triple-sum tensor count:
+   `R_triple = 4¹²·132500⁴ = 5.1711×10²⁷`, `|B| = 7.1387×10⁶⁴ > 7×10⁶⁴`, and the
+   identity `one_d⁴ = |B|`), and `ccz_gadget_identity` (the one-quaternary-coordinate
+   CCZ gadget: with `ω = e^{πi/4}`, `∑_{y<4} ω^{q(y,x)} = 2ω(−1)^{x₁x₂x₃}`).
 
 *Scope note:* `am_gm_floor` and `additive_splitting_floor` formalize the abstract
 inequalities; `isotropic_pencil_requires_even_k` formalizes the normalized pencil
@@ -574,6 +584,95 @@ theorem kronecker_misses_b00_b01 {R : Type*} [CommRing R] [Nontrivial R] {d : �
     linear_combination -h11 + 3 * h01 - 3 * h10 + h00
   exact one_ne_zero hzero
 
+/-! ## Section 7: Wave-9 additions — Call-2 weight, CCZ gadget, cubic phase, triple-sum |B| -/
+
+/-- **Call 2 weight lemma (KS-SPINE).** In Kiltz's `E^4` plane basis the direction is
+`u(X) = e₁ + X d₂ = (1, X/2, a₀ + X b₀/2, b₀ − X a₀/2)` with `a₀² + b₀² = −1`.
+For `X ≠ 0` the direction has weight `≥ 3`: `u₂ = X/2 ≠ 0` (and `u₁ = 1`), while
+`u₃ = u₄ = 0` would force `2(a₀² + b₀²) = 0`, hence `−2 = 0`, a contradiction. -/
+theorem kiltz_plane_direction_weight {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+    (a0 b0 X : F) (h : a0 ^ 2 + b0 ^ 2 = -1) (hX : X ≠ 0) :
+    X / 2 ≠ 0 ∧ ¬ (a0 + X * b0 / 2 = 0 ∧ b0 - X * a0 / 2 = 0) := by
+  constructor
+  · exact div_ne_zero hX h2
+  · rintro ⟨h3, h4⟩
+    have h3' : 2 * a0 + X * b0 = 0 := by
+      have hh := h3
+      field_simp at hh
+      linear_combination hh
+    have h4' : 2 * b0 - X * a0 = 0 := by
+      have hh := h4
+      field_simp at hh
+      linear_combination hh
+    have hsum : (2 : F) * (a0 ^ 2 + b0 ^ 2) = 0 := by
+      linear_combination a0 * h3' + b0 * h4'
+    rw [h] at hsum
+    have hzero : (2 : F) = 0 := by linear_combination -hsum
+    exact h2 hzero
+
+/-- **Fused phase is cubic (BG-FUSE).** For `Φ(b,v,w) = a v² + c v + e + b(v² + w²)/L`
+with `Q(v) = a v² + c v + e` an arbitrary quadratic, the mixed third difference
+`Δ_b Δ_v² Φ = 2/L ≠ 0`. The Hessian `∂²Φ/∂b∂v = 2v/L` is not constant, so no affine
+change of coordinates makes `Φ` a quadratic form. -/
+theorem fused_phase_third_difference {F : Type*} [Field F] (L : F) (hL : L ≠ 0)
+    (a c e b v w : F) :
+    let Φ : F → F → F → F := fun b v w => a * v ^ 2 + c * v + e + b * (v ^ 2 + w ^ 2) / L
+    (Φ (b + 1) (v + 2) w - 2 * Φ (b + 1) (v + 1) w + Φ (b + 1) v w)
+      - (Φ b (v + 2) w - 2 * Φ b (v + 1) w + Φ b v w) = 2 / L := by
+  dsimp only
+  field_simp
+  ring
+
+/-- **The §5.2–§5.3 triple-sum tensor (KS-1b / KS-SPINE).** At `a* = 49`, `b = 256`,
+`det = (a+4)(a+1)² = 132500`: the rank-4 triple-sum tensor has
+`R_triple = 4¹² · det⁴ = 5.1711×10²⁷` coefficients; the resulting interpolation system
+has `|B| = R_triple · b⁴ · (a⁴ b)³ = 7.1387×10⁶⁴` unknowns; and the 1-D replacement
+tensor `4³·det·4⁴·(4a)³` satisfies `one_d⁴ = |B|` (the fourth-power identity check). -/
+theorem triple_sum_B_49 :
+    (4 ^ 12 * 132500 ^ 4) = 5171105628160000000000000000 ∧
+    (4 ^ 12 * 132500 ^ 4) * 256 ^ 4 * (49 ^ 4 * 256) ^ 3
+      = 71386506088817947455212037321241132684206156021760000000000000000 ∧
+    (4 ^ 3 * 132500 * 4 ^ 4 * (4 * 49) ^ 3) ^ 4
+      = (4 ^ 12 * 132500 ^ 4) * 256 ^ 4 * (49 ^ 4 * 256) ^ 3 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-- The same bound as an inequality: `|B| > 7 × 10⁶⁴` at `a* = 49`. -/
+theorem triple_sum_B_49_gt :
+    (71386506088817947455212037321241132684206156021760000000000000000 : ℕ) > 7 * 10 ^ 64 := by
+  norm_num
+
+/-- The eighth root of unity `ω = e^{πi/4}`. -/
+noncomputable def omega8 : ℂ := Complex.exp (Real.pi * Complex.I / 4)
+
+lemma omega8_pow_four : omega8 ^ 4 = -1 := by
+  unfold omega8
+  rw [← Complex.exp_nat_mul]
+  have h : ((4 : ℕ) : ℂ) * (Real.pi * Complex.I / 4) = Real.pi * Complex.I := by
+    ring
+  rw [h, Complex.exp_pi_mul_I]
+
+/-- The CCZ gadget phase `q(y,x) mod 8`: a quadratic form on one 4-valued coordinate
+`y ∈ {0,1,2,3}` and three Boolean inputs `x ∈ {0,1}³`. -/
+def cczQ (y x1 x2 x3 : ℕ) : ℕ :=
+  (y ^ 2 + y * (3 * x1 + 4 * x2 + 4 * x3) + 7 * x1 + 4 * x2 + 4 * x3
+    + 6 * x1 * x2 + 6 * x1 * x3) % 8
+
+/-- **The one-quaternary-coordinate CCZ gadget (BG-E).** With `ω = e^{πi/4}`, for every
+`x ∈ {0,1}³`, `∑_{y=0}^{3} ω^{q(y,x)} = 2 ω (−1)^{x₁x₂x₃}`: one 4-valued coordinate
+with a quadratic phase represents the cubic Boolean phase `(−1)^{x₁x₂x₃}`. -/
+theorem ccz_gadget_identity (x1 x2 x3 : ℕ)
+    (h1 : x1 = 0 ∨ x1 = 1) (h2 : x2 = 0 ∨ x2 = 1) (h3 : x3 = 0 ∨ x3 = 1) :
+    ∑ y ∈ Finset.range 4, omega8 ^ (cczQ y x1 x2 x3)
+      = 2 * omega8 * (-1) ^ (x1 * x2 * x3) := by
+  have h4 : omega8 ^ 4 = -1 := omega8_pow_four
+  have h5 : omega8 ^ 5 = -omega8 := by
+    rw [show (5 : ℕ) = 4 + 1 by norm_num, pow_add, h4]; ring
+  have h7 : omega8 ^ 7 = -(omega8 ^ 3) := by
+    rw [show (7 : ℕ) = 4 + 3 by norm_num, pow_add, h4]; ring
+  rcases h1 with rfl | rfl <;> rcases h2 with rfl | rfl <;> rcases h3 with rfl | rfl <;>
+    simp [cczQ, Finset.sum_range_succ, h4, h5, h7] <;> ring
+
+
 /-! ## Audit Checks -/
 
 #print axioms am_gm_floor
@@ -589,5 +688,11 @@ theorem kronecker_misses_b00_b01 {R : Type*} [CommRing R] [Nontrivial R] {d : �
 #print axioms kiltz_259_freq_parity_gt_2_508
 #print axioms kronecker_digit_pullback
 #print axioms kronecker_misses_b00_b01
+
+#print axioms kiltz_plane_direction_weight
+#print axioms fused_phase_third_difference
+#print axioms triple_sum_B_49
+#print axioms triple_sum_B_49_gt
+#print axioms ccz_gadget_identity
 
 end ECDLPBarriers
