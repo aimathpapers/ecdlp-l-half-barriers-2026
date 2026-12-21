@@ -1,0 +1,520 @@
+{
+ "sec23_1": [
+  {
+   "l": 5,
+   "case": "1mod4",
+   "a0": 3,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 7,
+   "case": "3mod4",
+   "a0": 3,
+   "b0": 2,
+   "steps": 1,
+   "log2_l1": 4,
+   "check": true
+  },
+  {
+   "l": 11,
+   "case": "3mod4",
+   "a0": 4,
+   "b0": 4,
+   "steps": 0,
+   "log2_l1": 4,
+   "check": true
+  },
+  {
+   "l": 13,
+   "case": "1mod4",
+   "a0": 8,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 17,
+   "case": "1mod4",
+   "a0": 4,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 19,
+   "case": "3mod4",
+   "a0": 16,
+   "b0": 16,
+   "steps": 0,
+   "log2_l1": 5,
+   "check": true
+  },
+  {
+   "l": 23,
+   "case": "3mod4",
+   "a0": 15,
+   "b0": 2,
+   "steps": 1,
+   "log2_l1": 5,
+   "check": true
+  },
+  {
+   "l": 29,
+   "case": "1mod4",
+   "a0": 12,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 31,
+   "case": "3mod4",
+   "a0": 13,
+   "b0": 4,
+   "steps": 3,
+   "log2_l1": 6,
+   "check": true
+  },
+  {
+   "l": 37,
+   "case": "1mod4",
+   "a0": 6,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 41,
+   "case": "1mod4",
+   "a0": 32,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 43,
+   "case": "3mod4",
+   "a0": 35,
+   "b0": 35,
+   "steps": 0,
+   "log2_l1": 6,
+   "check": true
+  },
+  {
+   "l": 47,
+   "case": "3mod4",
+   "a0": 38,
+   "b0": 24,
+   "steps": 2,
+   "log2_l1": 6,
+   "check": true
+  },
+  {
+   "l": 53,
+   "case": "1mod4",
+   "a0": 23,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 59,
+   "case": "3mod4",
+   "a0": 41,
+   "b0": 41,
+   "steps": 0,
+   "log2_l1": 6,
+   "check": true
+  },
+  {
+   "l": 61,
+   "case": "1mod4",
+   "a0": 11,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 67,
+   "case": "3mod4",
+   "a0": 10,
+   "b0": 10,
+   "steps": 0,
+   "log2_l1": 7,
+   "check": true
+  },
+  {
+   "l": 71,
+   "case": "3mod4",
+   "a0": 23,
+   "b0": 40,
+   "steps": 1,
+   "log2_l1": 7,
+   "check": true
+  },
+  {
+   "l": 73,
+   "case": "1mod4",
+   "a0": 46,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 79,
+   "case": "3mod4",
+   "a0": 75,
+   "b0": 46,
+   "steps": 2,
+   "log2_l1": 7,
+   "check": true
+  },
+  {
+   "l": 83,
+   "case": "3mod4",
+   "a0": 37,
+   "b0": 37,
+   "steps": 0,
+   "log2_l1": 7,
+   "check": true
+  },
+  {
+   "l": 89,
+   "case": "1mod4",
+   "a0": 34,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 97,
+   "case": "1mod4",
+   "a0": 22,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 101,
+   "case": "1mod4",
+   "a0": 91,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 103,
+   "case": "3mod4",
+   "a0": 89,
+   "b0": 100,
+   "steps": 1,
+   "log2_l1": 7,
+   "check": true
+  },
+  {
+   "l": 107,
+   "case": "3mod4",
+   "a0": 69,
+   "b0": 69,
+   "steps": 0,
+   "log2_l1": 7,
+   "check": true
+  },
+  {
+   "l": 109,
+   "case": "1mod4",
+   "a0": 33,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 113,
+   "case": "1mod4",
+   "a0": 98,
+   "b0": 0,
+   "steps": 0,
+   "check": true
+  },
+  {
+   "l": 127,
+   "case": "3mod4",
+   "a0": 89,
+   "b0": 98,
+   "steps": 5,
+   "log2_l1": 8,
+   "check": true
+  },
+  {
+   "l": 131,
+   "case": "3mod4",
+   "a0": 117,
+   "b0": 117,
+   "steps": 0,
+   "log2_l1": 8,
+   "check": true
+  }
+ ],
+ "pairing_matrix_sample": {
+  "l": 101,
+  "a0": 91,
+  "b0": 0,
+  "G": [
+   [
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    1
+   ],
+   [
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    0
+   ]
+  ]
+ },
+ "isotropy_sample": {
+  "0": {
+   "uu": 0,
+   "uv": 0,
+   "vv": 0
+  },
+  "1": {
+   "uu": 0,
+   "uv": 0,
+   "vv": 0
+  },
+  "2": {
+   "uu": 0,
+   "uv": 0,
+   "vv": 0
+  },
+  "5": {
+   "uu": 0,
+   "uv": 0,
+   "vv": 0
+  },
+  "100": {
+   "uu": 0,
+   "uv": 0,
+   "vv": 0
+  }
+ },
+ "sec23_1_big_3mod4": [
+  {
+   "l_bits": 57,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 58,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 5,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 2,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 2,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 2,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 5,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 5,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 2,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 4,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 50,
+   "steps": 6,
+   "ok": true
+  },
+  {
+   "l_bits": 58,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 3,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 0,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 2,
+   "ok": true
+  },
+  {
+   "l_bits": 58,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 2,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 58,
+   "steps": 3,
+   "ok": true
+  },
+  {
+   "l_bits": 59,
+   "steps": 1,
+   "ok": true
+  },
+  {
+   "l_bits": 60,
+   "steps": 1,
+   "ok": true
+  }
+ ]
+}

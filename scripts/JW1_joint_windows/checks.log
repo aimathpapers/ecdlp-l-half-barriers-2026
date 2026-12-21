@@ -1,0 +1,16 @@
+[1] T bounds W^(2/5)<=T<=10W^(2/5): PASS
+[2] ||y'||^2 < 1400 m W^(6/5): PASS (max ratio 0.0561)
+    1400 < 1600 (=40^2): PASS
+[3] W_l <= 2*41^(5/2)=21527: PASS (max 17523)
+[4] eq (14) 33*2^(b+5d)(129/131)^(l0+1)<2^(-10Lam): PASS
+    129/131 < 2^(-1/64): PASS
+    log2((258l0)^l0/l0!) < 10 l0: PASS
+[5] eq (17) 2B2(5/9)^(l1+1)<2^(-P-6), disk |pi r t|<1/3, l1<=64J: PASS
+[6] Lemma 3 tails < 2^(-2R) for R>=32: PASS
+[7] eq (19) geometric identity (P'=7..64, r odd): PASS (maxdiff 4.35e-16)
+[8] eq (18) omega formula + moments sum omega_j P_j^(-q)=delta_q0, |omega|_1 bound: PASS
+[9] line 358 final error 2.274e-13 < 2^-M=9.095e-13: PASS
+[10] substitution: (log L)^d = n^(1/2+o(1))^d, d loglog n = o(sqrt n): PASS (ratio -> 0.707, decreasing)
+[11] c=sqrt12: 6/c+c/2=3.4641 (=2sqrt3=3.4641), 10/c=2.8868, 12/c=3.4641: PASS
+[12] 1D theta <= 1+W (gives point count <= (e^pi(1+W))^m): PASS
+ALL: PASS

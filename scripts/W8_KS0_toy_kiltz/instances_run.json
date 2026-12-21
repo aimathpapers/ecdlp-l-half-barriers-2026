@@ -1,0 +1,410 @@
+[
+ {
+  "id": "I0",
+  "ell": 8191,
+  "ell_mod4": 3,
+  "h": 1,
+  "p": 8123,
+  "A": 1,
+  "B": -3,
+  "N": 8191,
+  "role": "Q in <P>, ell=3 mod 4",
+  "P": [
+   4252,
+   6376
+  ],
+  "x_secret": 3026,
+  "Q": [
+   6818,
+   6674
+  ],
+  "member": true,
+  "a0": 2811,
+  "b0": 261,
+  "pair_ok": true,
+  "iso": true,
+  "norm_ell_vectors": 8,
+  "uniq_norm_ell": 4,
+  "M": [
+   [
+    -19,
+    11,
+    -22,
+    -85
+   ],
+   [
+    -85,
+    -22,
+    -11,
+    19
+   ],
+   [
+    11,
+    19,
+    -85,
+    22
+   ],
+   [
+    -22,
+    85,
+    19,
+    11
+   ]
+  ],
+  "det_M": -67092481,
+  "rank_M_mod_ell": 2,
+  "M_ok": true,
+  "gcd_degree": 1,
+  "x_recovered": 3026,
+  "rec_matches_secret": true,
+  "rec_ok": true,
+  "coeff_poly_degs": [
+   8,
+   6,
+   4,
+   2,
+   0
+  ],
+  "seconds": 0.742
+ },
+ {
+  "id": "I1",
+  "ell": 8161,
+  "ell_mod4": 1,
+  "h": 1,
+  "p": 8059,
+  "A": -3,
+  "B": -1,
+  "N": 8161,
+  "role": "Q in <P>, ell=1 mod 4",
+  "P": [
+   7187,
+   6912
+  ],
+  "x_secret": 3703,
+  "Q": [
+   6701,
+   6007
+  ],
+  "member": true,
+  "a0": 7959,
+  "b0": 0,
+  "pair_ok": true,
+  "iso": true,
+  "norm_ell_vectors": 8,
+  "uniq_norm_ell": 4,
+  "M": [
+   [
+    40,
+    16,
+    23,
+    76
+   ],
+   [
+    76,
+    23,
+    -16,
+    -40
+   ],
+   [
+    23,
+    -76,
+    -40,
+    16
+   ],
+   [
+    -16,
+    40,
+    -76,
+    23
+   ]
+  ],
+  "det_M": -66601921,
+  "rank_M_mod_ell": 2,
+  "M_ok": true,
+  "gcd_degree": 1,
+  "x_recovered": 3703,
+  "rec_matches_secret": true,
+  "rec_ok": true,
+  "coeff_poly_degs": [
+   8,
+   6,
+   4,
+   2,
+   0
+  ],
+  "seconds": 0.583
+ },
+ {
+  "id": "I2",
+  "ell": 8171,
+  "ell_mod4": 3,
+  "h": 1,
+  "p": 8269,
+  "A": -3,
+  "B": -1,
+  "N": 8171,
+  "role": "Q in <P>, ell=3 mod 4",
+  "P": [
+   4265,
+   4081
+  ],
+  "x_secret": 4684,
+  "Q": [
+   5746,
+   2254
+  ],
+  "member": true,
+  "a0": 7568,
+  "b0": 7568,
+  "pair_ok": true,
+  "iso": true,
+  "norm_ell_vectors": 8,
+  "uniq_norm_ell": 4,
+  "M": [
+   [
+    -40,
+    21,
+    -33,
+    -71
+   ],
+   [
+    71,
+    33,
+    21,
+    -40
+   ],
+   [
+    21,
+    40,
+    -71,
+    33
+   ],
+   [
+    -33,
+    71,
+    40,
+    21
+   ]
+  ],
+  "det_M": 66765241,
+  "rank_M_mod_ell": 2,
+  "M_ok": true,
+  "gcd_degree": 1,
+  "x_recovered": 4684,
+  "rec_matches_secret": true,
+  "rec_ok": true,
+  "coeff_poly_degs": [
+   8,
+   6,
+   4,
+   2,
+   0
+  ],
+  "seconds": 0.597
+ },
+ {
+  "id": "I3",
+  "ell": 8161,
+  "ell_mod4": 1,
+  "h": 2,
+  "p": 16189,
+  "A": -1,
+  "B": -2,
+  "N": 16322,
+  "role": "Q not in <P>, ell=1 mod 4",
+  "P": [
+   3925,
+   2972
+  ],
+  "x_secret": null,
+  "Q": [
+   2610,
+   8343
+  ],
+  "member": false,
+  "a0": 7959,
+  "b0": 0,
+  "pair_ok": true,
+  "iso": true,
+  "norm_ell_vectors": 8,
+  "uniq_norm_ell": 4,
+  "M": [
+   [
+    0,
+    -40,
+    0,
+    -81
+   ],
+   [
+    0,
+    -81,
+    0,
+    40
+   ],
+   [
+    -40,
+    0,
+    -81,
+    0
+   ],
+   [
+    -81,
+    0,
+    40,
+    0
+   ]
+  ],
+  "det_M": -66601921,
+  "rank_M_mod_ell": 2,
+  "M_ok": true,
+  "gcd_degree": 1,
+  "x_recovered": 0,
+  "rec_matches_secret": false,
+  "rec_ok": false,
+  "coeff_poly_degs": [
+   8,
+   6,
+   4,
+   2,
+   0
+  ],
+  "seconds": 0.004
+ },
+ {
+  "id": "I4",
+  "ell": 8179,
+  "ell_mod4": 3,
+  "h": 2,
+  "p": 16187,
+  "A": 2,
+  "B": 3,
+  "N": 16358,
+  "role": "Q not in <P>, ell=3 mod 4",
+  "P": [
+   6364,
+   3579
+  ],
+  "x_secret": null,
+  "Q": [
+   13237,
+   9441
+  ],
+  "member": false,
+  "a0": 6385,
+  "b0": 6385,
+  "pair_ok": true,
+  "iso": true,
+  "norm_ell_vectors": 8,
+  "uniq_norm_ell": 4,
+  "M": [
+   [
+    -57,
+    -57,
+    0,
+    41
+   ],
+   [
+    -41,
+    0,
+    -57,
+    -57
+   ],
+   [
+    0,
+    -41,
+    57,
+    -57
+   ],
+   [
+    57,
+    -57,
+    -41,
+    0
+   ]
+  ],
+  "det_M": 66896041,
+  "rank_M_mod_ell": 2,
+  "M_ok": true,
+  "gcd_degree": 1,
+  "x_recovered": 0,
+  "rec_matches_secret": false,
+  "rec_ok": false,
+  "coeff_poly_degs": [
+   8,
+   6,
+   4,
+   2,
+   0
+  ],
+  "seconds": 0.004
+ },
+ {
+  "id": "I5",
+  "ell": 8101,
+  "ell_mod4": 1,
+  "h": 2,
+  "p": 16231,
+  "A": 3,
+  "B": 3,
+  "N": 16202,
+  "role": "Q not in <P>, ell=1 mod 4",
+  "P": [
+   1873,
+   1576
+  ],
+  "x_secret": null,
+  "Q": [
+   3325,
+   11005
+  ],
+  "member": false,
+  "a0": 8011,
+  "b0": 0,
+  "pair_ok": true,
+  "iso": true,
+  "norm_ell_vectors": 8,
+  "uniq_norm_ell": 4,
+  "M": [
+   [
+    0,
+    -1,
+    0,
+    90
+   ],
+   [
+    0,
+    -90,
+    0,
+    -1
+   ],
+   [
+    -1,
+    0,
+    90,
+    0
+   ],
+   [
+    -90,
+    0,
+    -1,
+    0
+   ]
+  ],
+  "det_M": -65626201,
+  "rank_M_mod_ell": 2,
+  "M_ok": true,
+  "gcd_degree": 1,
+  "x_recovered": 0,
+  "rec_matches_secret": false,
+  "rec_ok": false,
+  "coeff_poly_degs": [
+   8,
+   6,
+   4,
+   2,
+   0
+  ],
+  "seconds": 0.004
+ }
+]

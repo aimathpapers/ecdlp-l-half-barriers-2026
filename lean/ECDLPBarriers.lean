@@ -41,9 +41,9 @@ results from the paper:
    Call-2 weight lemma: `u₂ = X/2 ≠ 0` and `u₃ = u₄ = 0` would force `a₀² + b₀² = 0`,
    contradicting `a₀² + b₀² = −1`), `fused_phase_third_difference`
    (`Δ_b Δ_v² Φ = 2/L ≠ 0` — the fused frequency–lattice phase is cubic),
-   `triple_sum_B_49` / `triple_sum_B_49_gt` (the exact triple-sum tensor count:
-   `R_triple = 4¹²·132500⁴ = 5.1711×10²⁷`, `|B| = 7.1387×10⁶⁴ > 7×10⁶⁴`, and the
-   identity `one_d⁴ = |B|`), and `ccz_gadget_identity` (the one-quaternary-coordinate
+   `triple_sum_B_49` / `triple_sum_B_49_gt` (the triple-sum tensor: target-space rank
+   `R_triple = 4¹²·132500⁴ = 5.1711×10²⁷`, structural coefficient count
+   `|B| = 7.1387×10⁶⁴ > 7×10⁶⁴`, and the identity `one_d⁴ = |B|`), and `ccz_gadget_identity` (the one-quaternary-coordinate
    CCZ gadget: with `ω = e^{πi/4}`, `∑_{y<4} ω^{q(y,x)} = 2ω(−1)^{x₁x₂x₃}`).
 
 *Scope note:* `am_gm_floor` and `additive_splitting_floor` formalize the abstract
@@ -624,10 +624,11 @@ theorem fused_phase_third_difference {F : Type*} [Field F] (L : F) (hL : L ≠ 0
   ring
 
 /-- **The §5.2–§5.3 triple-sum tensor (KS-1b / KS-SPINE).** At `a* = 49`, `b = 256`,
-`det = (a+4)(a+1)² = 132500`: the rank-4 triple-sum tensor has
-`R_triple = 4¹² · det⁴ = 5.1711×10²⁷` coefficients; the resulting interpolation system
-has `|B| = R_triple · b⁴ · (a⁴ b)³ = 7.1387×10⁶⁴` unknowns; and the 1-D replacement
-tensor `4³·det·4⁴·(4a)³` satisfies `one_d⁴ = |B|` (the fourth-power identity check). -/
+`det = (a+4)(a+1)² = 132500`: the rank-4 triple-sum tensor has target-space rank
+(dimension) `R_triple = 4¹² · det⁴ = 5.1711×10²⁷`; the structural coefficient count is
+`|B| = R_triple · b⁴ · ((a*)⁴ b)³ = 7.1387×10⁶⁴` (the unknowns of (15.1) are the
+`C(D₁ + M, M)` monomials with `M = |B|`); and the 1-D replacement tensor
+`4³·det·4⁴·(4a)³` satisfies `one_d⁴ = |B|` (the fourth-power identity check). -/
 theorem triple_sum_B_49 :
     (4 ^ 12 * 132500 ^ 4) = 5171105628160000000000000000 ∧
     (4 ^ 12 * 132500 ^ 4) * 256 ^ 4 * (49 ^ 4 * 256) ^ 3

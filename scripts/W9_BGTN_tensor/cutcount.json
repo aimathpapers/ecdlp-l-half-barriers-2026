@@ -1,0 +1,112 @@
+[
+ {
+  "k": 1,
+  "nA_pairs": 1,
+  "nA_z": 0,
+  "nB_pairs": 7,
+  "nB_z": 4,
+  "log2_upper_A": 23.5,
+  "log2_upper_B": 45.4,
+  "log2_min": 23.5
+ },
+ {
+  "k": 2,
+  "nA_pairs": 2,
+  "nA_z": 0,
+  "nB_pairs": 6,
+  "nB_z": 4,
+  "log2_upper_A": 23.5,
+  "log2_upper_B": 45.4,
+  "log2_min": 23.5
+ },
+ {
+  "k": 3,
+  "nA_pairs": 2,
+  "nA_z": 1,
+  "nB_pairs": 6,
+  "nB_z": 3,
+  "log2_upper_A": 23.5,
+  "log2_upper_B": 45.4,
+  "log2_min": 23.5
+ },
+ {
+  "k": 4,
+  "nA_pairs": 3,
+  "nA_z": 1,
+  "nB_pairs": 5,
+  "nB_z": 3,
+  "log2_upper_A": 23.5,
+  "log2_upper_B": 34.74,
+  "log2_min": 23.5
+ },
+ {
+  "k": 5,
+  "nA_pairs": 4,
+  "nA_z": 1,
+  "nB_pairs": 4,
+  "nB_z": 3,
+  "log2_upper_A": 34.74,
+  "log2_upper_B": 34.74,
+  "log2_min": 34.74
+ },
+ {
+  "k": 6,
+  "nA_pairs": 4,
+  "nA_z": 2,
+  "nB_pairs": 4,
+  "nB_z": 2,
+  "log2_upper_A": 34.74,
+  "log2_upper_B": 34.74,
+  "log2_min": 34.74
+ },
+ {
+  "k": 7,
+  "nA_pairs": 5,
+  "nA_z": 2,
+  "nB_pairs": 3,
+  "nB_z": 2,
+  "log2_upper_A": 34.74,
+  "log2_upper_B": 23.5,
+  "log2_min": 23.5
+ },
+ {
+  "k": 8,
+  "nA_pairs": 6,
+  "nA_z": 2,
+  "nB_pairs": 2,
+  "nB_z": 2,
+  "log2_upper_A": 45.4,
+  "log2_upper_B": 23.5,
+  "log2_min": 23.5
+ },
+ {
+  "k": 9,
+  "nA_pairs": 6,
+  "nA_z": 3,
+  "nB_pairs": 2,
+  "nB_z": 1,
+  "log2_upper_A": 45.4,
+  "log2_upper_B": 23.5,
+  "log2_min": 23.5
+ },
+ {
+  "k": 10,
+  "nA_pairs": 7,
+  "nA_z": 3,
+  "nB_pairs": 1,
+  "nB_z": 1,
+  "log2_upper_A": 45.4,
+  "log2_upper_B": 23.5,
+  "log2_min": 23.5
+ },
+ {
+  "k": 11,
+  "nA_pairs": 8,
+  "nA_z": 3,
+  "nB_pairs": 0,
+  "nB_z": 1,
+  "log2_upper_A": 55.64,
+  "log2_upper_B": 23.5,
+  "log2_min": 23.5
+ }
+]

@@ -41,7 +41,11 @@ Companion paper, Lean 4 formalization, `Sqrt12` kernel-replay reproduction kit, 
     ├── F2_F3_boxgauss/          # BoxGauss |det B| medians, #ETH checks, Kronecker pullback
     ├── F5_higher_sums/          # Theorem 2.2 checks & unimodular lattice census for 2k <= 16
     ├── F6_kiltz_audit/          # 19/19 numerical checks of Kiltz §16–§21 & tau-conditioning
-    └── H2_H3_H4_H5_supplement/  # Smooth-order supplement thresholds, Tate directions, standard curves
+    ├── H2_H3_H4_H5_supplement/  # Smooth-order supplement thresholds, Tate directions, standard curves
+    ├── W8_*/                    # v2.0 §8: wave-8 audit scripts (KS-0/1a/1b/2, BG-S1/S2, BG-E, CP-1, IX-1, NT-1)
+    ├── W9_*/                    # v2.0 §8: wave-9 audit scripts (QR-1, KS-SPINE, BG-FUSE, BG-TN, NT-2/3, CP-2, BG-L)
+    └── JW1_joint_windows/       # v2.0 §8: joint-windows.md theorem checks and the G6 absorption
+├── ledger/                      # v2.0 §8 audit ledger: WAVE8/9-SYNTHESIS, FINDINGS, *-FINDINGS-FOR-REVIEW, JW1
 ```
 
 ## Main Results Verified Here
@@ -66,7 +70,7 @@ lake exe cache get
 lake build ECDLPBarriers
 lake env leanchecker --verbose --fresh ECDLPBarriers
 ```
-All 13 theorems compile with `-DwarningAsError=true`, zero `sorry`, and standard axioms `[propext, Classical.choice, Quot.sound]` (recorded in `lean/verification.log`). Note scope: `ECDLPBarriers.lean` formalizes the abstract AM–GM inequalities, the normalized affine pencil $P(X) = [I_k + XC \mid XD]$, the exact $n=259$ arithmetic inequalities, and the Kronecker pullback; Theorems 4.1–4.3 (BoxGauss) are prose only.
+All 18 theorems compile with `-DwarningAsError=true`, zero `sorry`, and standard axioms `[propext, Classical.choice, Quot.sound]` (recorded in `lean/verification.log`). Note scope: `ECDLPBarriers.lean` formalizes the abstract AM–GM inequalities, the normalized affine pencil $P(X) = [I_k + XC \mid XD]$, the exact $n=259$ arithmetic inequalities, and the Kronecker pullback; Theorems 4.1–4.3 (BoxGauss) are prose only.
 
 ### Run the Python verification suite
 ```bash
